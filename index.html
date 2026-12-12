@@ -83,43 +83,20 @@
 </head>
 <body class="bg-termBg text-termText font-mono antialiased selection:bg-termCyan/20 selection:text-termCyan flex flex-col min-h-screen">
 
-  <!-- Top Utility Header (subtle GitHub Pages deploy & copy feedback controls) -->
-  <header class="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-2.5 bg-termBg/90 backdrop-blur border-b border-termBorder/60 text-xs">
-    <div class="flex items-center gap-2 text-termMuted">
-      <span class="inline-block w-2.5 h-2.5 rounded-full bg-termGreen/80"></span>
-      <span class="font-medium text-termText">kbdevops.github.io</span>
-      <span class="hidden sm:inline text-termMuted">— interactive shell (bash)</span>
-    </div>
-
-    <div class="flex items-center gap-2">
-      <!-- Toast notification badge for copy or download events -->
-      <span id="status-toast" class="hidden px-2.5 py-1 rounded-md bg-termGreen/15 text-termGreen border border-termGreen/30 text-xs transition-opacity">
-        Copied to clipboard!
-      </span>
-
-      <button
-        id="download-btn"
-        type="button"
-        title="Download single-file index.html for GitHub Pages"
-        class="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-termSurface hover:bg-termBorder/70 text-termCyan border border-termBorder transition-colors cursor-pointer"
-      >
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
-        </svg>
-        <span>Download index.html</span>
-      </button>
-    </div>
-  </header>
+  <!-- Subtle Floating Toast Notification -->
+  <div id="status-toast" class="fixed top-4 right-4 z-30 hidden px-3 py-1.5 rounded-md bg-termGreen/15 text-termGreen border border-termGreen/30 text-xs backdrop-blur transition-opacity">
+    Copied to clipboard!
+  </div>
 
   <!-- Main Interactive Terminal Viewport -->
-  <main id="terminal-container" class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 pt-6 pb-20 cursor-text">
+  <main id="terminal-container" class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 pt-6 pb-24 cursor-text">
     <!-- Dynamic Command Output History -->
     <div id="terminal-output" class="space-y-4 text-xs sm:text-sm md:text-[15px] leading-relaxed"></div>
 
     <!-- Active Prompt Input Line -->
     <div id="prompt-line" class="mt-4 flex items-center flex-wrap sm:flex-nowrap text-xs sm:text-sm md:text-[15px] leading-relaxed">
       <div class="shrink-0 mr-2 select-none">
-        <span class="text-termCyan">guest</span><span class="text-termMuted">@</span><span class="text-termGreen">kbdevops.github.io</span><span class="text-termMuted">:</span><span class="text-termCyan">~$</span>
+        <span class="text-termCyan">guest</span><span class="text-termMuted">@</span><span class="text-termGreen">kbdevops.github.io</span><span class="text-termMuted">:</span><span id="prompt-cwd" class="text-termCyan">~</span><span class="text-termCyan">$</span>
       </div>
 
       <!-- Visual mirror of input + blinking block cursor -->
@@ -141,36 +118,38 @@
 
     <!-- Quick-tap command bar for mobile / touch convenience -->
     <div class="mt-8 pt-4 border-t border-termBorder/40 flex flex-wrap items-center gap-2 text-xs">
-      <span class="text-termMuted mr-1">Quick run:</span>
-      <button type="button" data-cmd="help" class="quick-cmd px-2.5 py-1.5 rounded-md bg-termSurface hover:bg-termBorder text-termCyan border border-termBorder/80 transition-colors">help</button>
-      <button type="button" data-cmd="summary" class="quick-cmd px-2.5 py-1.5 rounded-md bg-termSurface hover:bg-termBorder text-termGreen border border-termBorder/80 transition-colors">summary</button>
-      <button type="button" data-cmd="experience" class="quick-cmd px-2.5 py-1.5 rounded-md bg-termSurface hover:bg-termBorder text-termText border border-termBorder/80 transition-colors">experience</button>
-      <button type="button" data-cmd="stack" class="quick-cmd px-2.5 py-1.5 rounded-md bg-termSurface hover:bg-termBorder text-termText border border-termBorder/80 transition-colors">stack</button>
-      <button type="button" data-cmd="projects" class="quick-cmd px-2.5 py-1.5 rounded-md bg-termSurface hover:bg-termBorder text-termAmber border border-termBorder/80 transition-colors">projects</button>
-      <button type="button" data-cmd="links" class="quick-cmd px-2.5 py-1.5 rounded-md bg-termSurface hover:bg-termBorder text-termPurple border border-termBorder/80 transition-colors">links</button>
-      <button type="button" data-cmd="clear" class="quick-cmd px-2.5 py-1.5 rounded-md bg-termSurface hover:bg-termBorder text-termMuted border border-termBorder/80 transition-colors">clear</button>
+      <span class="text-termMuted mr-1">Try:</span>
+      <button type="button" data-cmd="help" class="quick-cmd px-2.5 py-1.5 rounded-md bg-termSurface hover:bg-termBorder text-termCyan border border-termBorder/80 transition-colors cursor-pointer">help</button>
+      <button type="button" data-cmd="ls -lah" class="quick-cmd px-2.5 py-1.5 rounded-md bg-termSurface hover:bg-termBorder text-termGreen border border-termBorder/80 transition-colors cursor-pointer">ls -lah</button>
+      <button type="button" data-cmd="neofetch" class="quick-cmd px-2.5 py-1.5 rounded-md bg-termSurface hover:bg-termBorder text-termPurple border border-termBorder/80 transition-colors cursor-pointer">neofetch</button>
+      <button type="button" data-cmd="cat about.md" class="quick-cmd px-2.5 py-1.5 rounded-md bg-termSurface hover:bg-termBorder text-termText border border-termBorder/80 transition-colors cursor-pointer">cat about.md</button>
+      <button type="button" data-cmd="tree" class="quick-cmd px-2.5 py-1.5 rounded-md bg-termSurface hover:bg-termBorder text-termText border border-termBorder/80 transition-colors cursor-pointer">tree</button>
+      <button type="button" data-cmd="kubectl get pods" class="quick-cmd px-2.5 py-1.5 rounded-md bg-termSurface hover:bg-termBorder text-termAmber border border-termBorder/80 transition-colors cursor-pointer">kubectl get pods</button>
+      <button type="button" data-cmd="clear" class="quick-cmd px-2.5 py-1.5 rounded-md bg-termSurface hover:bg-termBorder text-termMuted border border-termBorder/80 transition-colors cursor-pointer">clear</button>
     </div>
   </main>
 
   <script>
     /**
-     * Interactive CLI Portfolio Engine
-     * Handles ASCII banner rendering, command execution, history navigation,
-     * tab autocomplete, clipboard copy, and single-file HTML export.
+     * Interactive POSIX Shell & Virtual Filesystem Engine
+     * Simulates an authentic Alpine Linux bash environment for kbdevops.github.io
      */
     (function () {
       const outputEl = document.getElementById('terminal-output');
       const inputEl = document.getElementById('terminal-input');
       const mirrorEl = document.getElementById('input-mirror');
+      const promptCwdEl = document.getElementById('prompt-cwd');
       const containerEl = document.getElementById('terminal-container');
-      const downloadBtn = document.getElementById('download-btn');
       const toastEl = document.getElementById('status-toast');
 
-      // Command history state
+      // Shell state
+      const HOME_DIR = '/home/guest';
+      let currentDir = HOME_DIR;
       const commandHistory = [];
       let historyIndex = -1;
+      const sessionStart = Date.now();
 
-      // ASCII Art Banner matching the crisp 888 / d8P block typography
+      // ASCII Art Banner
       const ASCII_BANNER = `
   888    d8P                            888
   888   d8P                             888
@@ -182,17 +161,164 @@
   888    Y88b  "Y88888 888  888 "Y888888888
 `.replace(/^\n/, '');
 
-      // Utility to show non-blocking toast notifications
-      function showToast(message) {
-        toastEl.textContent = message;
-        toastEl.classList.remove('hidden');
-        clearTimeout(showToast._timer);
-        showToast._timer = setTimeout(() => {
-          toastEl.classList.add('hidden');
-        }, 2400);
+      // In-memory POSIX Virtual Filesystem
+      const VFS = {
+        '/': { type: 'dir', perms: 'drwxr-xr-x', owner: 'root', group: 'root', mtime: 'Dec 01 09:00', children: ['home', 'etc', 'var'] },
+        '/etc': { type: 'dir', perms: 'drwxr-xr-x', owner: 'root', group: 'root', mtime: 'Dec 01 09:00', children: ['os-release', 'hostname'] },
+        '/etc/os-release': {
+          type: 'file', perms: '-rw-r--r--', owner: 'root', group: 'root', mtime: 'Dec 01 09:00',
+          content: `NAME="Alpine Linux"\nID=alpine\nVERSION_ID=3.20.3\nPRETTY_NAME="Alpine Linux v3.20 (kbdevops edge)"\nHOME_URL="https://kbdevops.github.io/"`
+        },
+        '/etc/hostname': {
+          type: 'file', perms: '-rw-r--r--', owner: 'root', group: 'root', mtime: 'Dec 01 09:00',
+          content: `kbdevops.github.io`
+        },
+        '/var': { type: 'dir', perms: 'drwxr-xr-x', owner: 'root', group: 'root', mtime: 'Dec 01 09:00', children: ['log'] },
+        '/var/log': { type: 'dir', perms: 'drwxr-xr-x', owner: 'root', group: 'root', mtime: 'Dec 12 19:45', children: ['deploy.log'] },
+        '/var/log/deploy.log': {
+          type: 'file', perms: '-rw-r--r--', owner: 'root', group: 'root', mtime: 'Dec 12 19:45',
+          content: `[2026-12-12T08:45:10Z] INFO  github-pages: build triggered on main\n[2026-12-12T08:45:14Z] INFO  cdn-edge: deployed index.html to kbdevops.github.io\n[2026-12-12T08:45:15Z] OK    healthcheck: 200 OK (TLS 1.3)`
+        },
+        '/home': { type: 'dir', perms: 'drwxr-xr-x', owner: 'root', group: 'root', mtime: 'Dec 01 09:00', children: ['guest'] },
+        '/home/guest': {
+          type: 'dir',
+          perms: 'drwxr-xr-x',
+          owner: 'kunal',
+          group: 'platform',
+          mtime: 'Dec 12 19:56',
+          children: ['.zshrc', '.aws', 'about.md', 'experience.log', 'stack.yaml', 'projects', 'links.json']
+        },
+        '/home/guest/.zshrc': {
+          type: 'file',
+          perms: '-rw-r--r--',
+          owner: 'kunal',
+          group: 'platform',
+          mtime: 'Dec 10 14:22',
+          content: `# ~/.zshrc - kbdevops shell configuration\nexport EDITOR="nvim"\nexport KUBECONFIG="$HOME/.kube/config"\nexport AWS_DEFAULT_REGION="ap-southeast-2"\n\nalias k="kubectl"\nalias tf="terraform"\nalias ll="ls -lah"\nalias gs="git status"\n\n# Prompt theme: pure-minimal\nPROMPT='%F{cyan}%n%f@%F{green}%m%f:%F{cyan}%~%f$ '`
+        },
+        '/home/guest/.aws': {
+          type: 'dir',
+          perms: 'drwx------',
+          owner: 'kunal',
+          group: 'platform',
+          mtime: 'Dec 08 11:15',
+          children: ['config']
+        },
+        '/home/guest/.aws/config': {
+          type: 'file',
+          perms: '-rw-------',
+          owner: 'kunal',
+          group: 'platform',
+          mtime: 'Dec 08 11:15',
+          content: `[default]\nregion = ap-southeast-2\noutput = json\n\n[profile landing-zone-admin]\nsso_start_url = https://kbdevops.awsapps.com/start\nsso_region = ap-southeast-2\nrole_name = PlatformAdmin`
+        },
+        '/home/guest/about.md': {
+          type: 'file',
+          perms: '-rw-r--r--',
+          owner: 'kunal',
+          group: 'platform',
+          mtime: 'Dec 12 19:47',
+          content: `# Kunal Bangia — Staff Systems & Platform Engineer\nLocation: Melbourne, Victoria, Australia\n\nPlatform and cloud infrastructure engineer focused on designing resilient,\nself-service developer platforms, automated AWS landing zones, and Kubernetes\norchestration at enterprise scale.\n\nCore focus areas:\n- Enterprise AWS Account Vending & Landing Zones (Terraform Enterprise + Temporal Cloud)\n- Kubernetes Platform Engineering & GitOps (EKS, k3s, ArgoCD, Kargo)\n- Distributed Systems & Tooling in Go and Python\n- Self-hosted Homelab Infrastructure & Local AI Systems`
+        },
+        '/home/guest/experience.log': {
+          type: 'file',
+          perms: '-rw-r--r--',
+          owner: 'kunal',
+          group: 'platform',
+          mtime: 'Dec 12 19:47',
+          content: `[CURRENT]  Staff Systems & Platform Engineer @ Commonwealth Bank of Australia\n           -> Architecting enterprise AWS account provisioning workflows,\n              Terraform Enterprise modules, and durable Temporal Cloud orchestration in Go.\n\n[PREVIOUS] Senior Cloud Engineer @ Rackspace Technology\n           -> Delivered multi-account AWS cloud architecture, automated CI/CD pipelines,\n              and production reliability engineering for enterprise workloads.\n\n[PREVIOUS] Senior CloudOps Engineer @ AC3\n           -> Managed high-availability cloud operations, IaC migrations, security\n              compliance, and incident automation across government & commercial clients.\n\n[PREVIOUS] Cloud Engineer @ Cloudten Industries\n           -> Built cloud-native deployments, automated environment provisioning,\n              and AWS observability stacks.`
+        },
+        '/home/guest/stack.yaml': {
+          type: 'file',
+          perms: '-rw-r--r--',
+          owner: 'kunal',
+          group: 'platform',
+          mtime: 'Dec 12 19:47',
+          content: `cloud_and_infrastructure:\n  - AWS (Landing Zones, IAM, Organizations, EKS, ECS Fargate)\n  - Kubernetes & k3s (Alpine Linux clusters)\n  - Terraform Enterprise (TFE)\n  - GitOps (ArgoCD, Kargo)\n  - Docker & Container Security\n\nlanguages_and_automation:\n  - Go (Golang)\n  - Python & Flask\n  - Bash / POSIX Shell\n  - Temporal Cloud (Durable Workflows)\n  - GitHub Actions CI/CD\n\nsecurity_and_observability:\n  - Wiz Cloud Security\n  - SonarQube\n  - Prometheus & Alertmanager\n  - Grafana & Grafana Loki`
+        },
+        '/home/guest/links.json': {
+          type: 'file',
+          perms: '-rw-r--r--',
+          owner: 'kunal',
+          group: 'platform',
+          mtime: 'Dec 12 19:47',
+          content: `{\n  "name": "Kunal Bangia",\n  "handle": "kbdevops",\n  "github": "https://github.com/kbdevops",\n  "linkedin": "https://www.linkedin.com/in/kunalbangia",\n  "email": "hello@kbdevops.github.io",\n  "website": "https://kbdevops.github.io"\n}`
+        },
+        '/home/guest/projects': {
+          type: 'dir',
+          perms: 'drwxr-xr-x',
+          owner: 'kunal',
+          group: 'platform',
+          mtime: 'Dec 12 19:50',
+          children: ['worthly.md', 'aws-landing-zone.md', 'homelab-gitops.md']
+        },
+        '/home/guest/projects/worthly.md': {
+          type: 'file',
+          perms: '-rw-r--r--',
+          owner: 'kunal',
+          group: 'platform',
+          mtime: 'Dec 12 19:50',
+          content: `# Worthly — Multi-Currency Portfolio & CGT Tracker\nStack: Python · Flask · SQLite · React · k3s\n\nSelf-hosted personal wealth, multi-currency holdings, and Australian\nCapital Gains Tax (CGT) lot-matching tracker running on a local k3s cluster.\nFeatures automated FX conversion, cost-base tracking, and tax-year reporting.`
+        },
+        '/home/guest/projects/aws-landing-zone.md': {
+          type: 'file',
+          perms: '-rw-r--r--',
+          owner: 'kunal',
+          group: 'platform',
+          mtime: 'Dec 12 19:50',
+          content: `# Enterprise AWS Landing Zone Provisioning\nStack: Temporal Cloud · Terraform Enterprise · Go · AWS Organizations\n\nFault-tolerant, durable workflow orchestration automating end-to-end AWS\naccount vending, baseline guardrails, transit networking, IAM federation,\nand Terraform Enterprise workspace lifecycles.`
+        },
+        '/home/guest/projects/homelab-gitops.md': {
+          type: 'file',
+          perms: '-rw-r--r--',
+          owner: 'kunal',
+          group: 'platform',
+          mtime: 'Dec 12 19:50',
+          content: `# Homelab GitOps Cluster\nStack: Alpine Linux · k3s · ArgoCD · Kargo · Prometheus · Grafana · Loki\n\nLightweight Alpine Linux Kubernetes nodes managed declaratively via ArgoCD\nand Kargo environment promotion pipelines, hosting Home Assistant, full\nobservability stacks, and internal developer utilities.`
+        }
+      };
+
+      // Helper: Format prompt display path (/home/guest -> ~)
+      function formatPromptPath(absPath) {
+        if (absPath === HOME_DIR) return '~';
+        if (absPath.startsWith(HOME_DIR + '/')) {
+          return '~' + absPath.slice(HOME_DIR.length);
+        }
+        return absPath;
       }
 
-      // Utility to safely escape HTML when echoing user input
+      // Helper: Resolve relative or ~ path to canonical absolute path
+      function resolvePath(inputPath, baseDir = currentDir) {
+        if (!inputPath || inputPath === '.') return baseDir;
+        let target = inputPath.trim();
+        if (target === '~') return HOME_DIR;
+        if (target.startsWith('~/')) {
+          target = HOME_DIR + target.slice(1);
+        } else if (!target.startsWith('/')) {
+          target = (baseDir === '/' ? '' : baseDir) + '/' + target;
+        }
+
+        const parts = target.split('/').filter(Boolean);
+        const stack = [];
+        for (const part of parts) {
+          if (part === '.') continue;
+          if (part === '..') {
+            stack.pop();
+          } else {
+            stack.push(part);
+          }
+        }
+        return '/' + stack.join('/');
+      }
+
+      // Helper: Format byte size in human-readable form (-h flag)
+      function formatSize(bytes, human) {
+        if (!human) return String(bytes).padStart(5, ' ');
+        if (bytes < 1024) return `${bytes}B`.padStart(5, ' ');
+        return `${(bytes / 1024).toFixed(1)}K`.padStart(5, ' ');
+      }
+
+      // Helper: Escape HTML safely
       function escapeHTML(str) {
         return str
           .replace(/&/g, '&amp;')
@@ -202,7 +328,17 @@
           .replace(/'/g, '&#039;');
       }
 
-      // Copy text helper using execCommand fallback for broad compatibility
+      // Utility: Show non-blocking toast notification
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.remove('hidden');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          toastEl.classList.add('hidden');
+        }, 2200);
+      }
+
+      // Copy text helper using execCommand fallback
       window.copyToClipboard = function (text, label) {
         try {
           const tempInput = document.createElement('textarea');
@@ -219,7 +355,39 @@
         }
       };
 
-      // Generate the initial banner + welcome block HTML
+      // Pretty-format file contents when viewed with `cat`
+      function renderFormattedFile(path, rawText) {
+        const escaped = escapeHTML(rawText);
+        if (path.endsWith('.md')) {
+          const styled = escaped
+            .replace(/^(# .+)$/gm, '<span class="text-termGreen font-bold">$1</span>')
+            .replace(/^(Stack:|Location:)(.+)$/gm, '<span class="text-termCyan font-semibold">$1</span><span class="text-termAmber">$2</span>')
+            .replace(/^(- .+)$/gm, '<span class="text-termText">$1</span>');
+          return `<pre class="whitespace-pre-wrap leading-relaxed text-termText">${styled}</pre>`;
+        }
+        if (path.endsWith('.yaml')) {
+          const styled = escaped
+            .replace(/^([a-z_]+:)$/gm, '<span class="text-termCyan font-semibold">$1</span>')
+            .replace(/^(\s+- )(.+)$/gm, '<span class="text-termMuted">$1</span><span class="text-termText">$2</span>');
+          return `<pre class="whitespace-pre-wrap leading-relaxed">${styled}</pre>`;
+        }
+        if (path.endsWith('.json')) {
+          const styled = escaped
+            .replace(/(&quot;[^&]+&quot;)(:)/g, '<span class="text-termCyan">$1</span>$2')
+            .replace(/(: )(&quot;https?:\/\/[^&]+&quot;)/g, '$1<span class="text-termGreen">$2</span>');
+          return `<pre class="whitespace-pre-wrap leading-relaxed">${styled}</pre>`;
+        }
+        if (path.endsWith('.log')) {
+          const styled = escaped
+            .replace(/\[CURRENT\]/g, '<span class="text-termGreen font-bold">[CURRENT]</span>')
+            .replace(/\[PREVIOUS\]/g, '<span class="text-termCyan font-semibold">[PREVIOUS]</span>')
+            .replace(/(@ .+)$/gm, '<span class="text-termAmber font-semibold">$1</span>');
+          return `<pre class="whitespace-pre-wrap leading-relaxed text-termText">${styled}</pre>`;
+        }
+        return `<pre class="whitespace-pre-wrap leading-relaxed text-termText">${escaped}</pre>`;
+      }
+
+      // Generate initial banner + welcome block
       function getBannerHTML() {
         return `
           <div class="space-y-4">
@@ -228,209 +396,358 @@
             </div>
             <pre class="ascii-art text-termText font-bold overflow-x-auto py-1 text-[10px] sm:text-xs md:text-sm">${ASCII_BANNER}</pre>
             <div class="space-y-1 text-termText">
-              <p>Type <span class="text-termGreen font-semibold">'help'</span> to see the list of available commands.</p>
-              <p>Type <span class="text-termCyan font-semibold">'summary'</span> to display my summary.</p>
+              <p>Welcome to <span class="text-termGreen font-semibold">kbdevops.github.io</span> — interactive POSIX shell (Alpine Linux v3.20).</p>
+              <p>Type <span class="text-termGreen font-semibold">'help'</span> for commands, <span class="text-termCyan font-semibold">'ls -lah'</span> to explore files, or <span class="text-termPurple font-semibold">'neofetch'</span> for system info.</p>
             </div>
           </div>
         `;
       }
 
-      // Registry of all interactive shell commands
+      // Build ASCII tree recursively
+      function buildTreeLines(dirPath, prefix = '') {
+        const node = VFS[dirPath];
+        if (!node || node.type !== 'dir') return [];
+        const visibleChildren = node.children.filter((name) => !name.startsWith('.'));
+        const lines = [];
+        visibleChildren.forEach((child, idx) => {
+          const isLast = idx === visibleChildren.length - 1;
+          const connector = isLast ? '└── ' : '├── ';
+          const childPath = (dirPath === '/' ? '' : dirPath) + '/' + child;
+          const childNode = VFS[childPath];
+          const isDir = childNode && childNode.type === 'dir';
+          const label = isDir
+            ? `<span class="text-termCyan font-bold">${escapeHTML(child)}/</span>`
+            : `<span class="text-termText">${escapeHTML(child)}</span>`;
+          lines.push(`${prefix}${connector}${label}`);
+          if (isDir) {
+            const nextPrefix = prefix + (isLast ? '    ' : '│   ');
+            lines.push(...buildTreeLines(childPath, nextPrefix));
+          }
+        });
+        return lines;
+      }
+
+      // Command Registry
       const COMMANDS = {
         help: {
-          description: 'List all available commands and descriptions',
+          desc: 'Show categorized command reference',
           aliases: ['?'],
-          execute: () => `
-            <div class="space-y-2">
-              <p class="text-termAmber font-semibold">Available Commands:</p>
-              <div class="grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-y-1.5 gap-x-4 pl-2 border-l-2 border-termBorder">
-                <span class="text-termGreen font-semibold">help</span>
-                <span class="text-termText">Displays this list of available commands</span>
-
-                <span class="text-termGreen font-semibold">summary</span>
-                <span class="text-termText">Displays a quick bio and engineering focus <span class="text-termMuted">(alias: about)</span></span>
-
-                <span class="text-termGreen font-semibold">experience</span>
-                <span class="text-termText">Lists career history and platform engineering roles <span class="text-termMuted">(alias: work)</span></span>
-
-                <span class="text-termGreen font-semibold">stack</span>
-                <span class="text-termText">Shows cloud, infra, languages, and observability tools <span class="text-termMuted">(alias: skills)</span></span>
-
-                <span class="text-termGreen font-semibold">projects</span>
-                <span class="text-termText">Highlights key infrastructure & self-hosted builds</span>
-
-                <span class="text-termGreen font-semibold">links</span>
-                <span class="text-termText">Displays GitHub, LinkedIn, and contact info <span class="text-termMuted">(alias: contact)</span></span>
-
-                <span class="text-termGreen font-semibold">banner</span>
-                <span class="text-termText">Reprints the ASCII art welcome banner</span>
-
-                <span class="text-termGreen font-semibold">whoami</span>
-                <span class="text-termText">Prints current effective user session</span>
-
-                <span class="text-termGreen font-semibold">clear</span>
-                <span class="text-termText">Clears the terminal screen <span class="text-termMuted">(shortcut: Ctrl+L)</span></span>
+          run: () => `
+            <div class="space-y-3 max-w-3xl">
+              <div>
+                <p class="text-termAmber font-semibold mb-1.5">Filesystem & POSIX Commands:</p>
+                <div class="grid grid-cols-1 sm:grid-cols-[170px_1fr] gap-y-1 gap-x-4 pl-2 border-l-2 border-termBorder text-xs sm:text-sm">
+                  <span class="text-termGreen font-semibold">ls [-lah] [path]</span><span class="text-termText">List directory contents with permissions & sizes</span>
+                  <span class="text-termGreen font-semibold">cd [dir]</span><span class="text-termText">Change working directory (<span class="text-termCyan">cd projects</span>, <span class="text-termCyan">cd ..</span>, <span class="text-termCyan">cd ~</span>)</span>
+                  <span class="text-termGreen font-semibold">pwd</span><span class="text-termText">Print current working directory</span>
+                  <span class="text-termGreen font-semibold">cat &lt;file&gt;</span><span class="text-termText">Read file contents (<span class="text-termCyan">cat about.md</span>, <span class="text-termCyan">cat stack.yaml</span>)</span>
+                  <span class="text-termGreen font-semibold">head / tail &lt;file&gt;</span><span class="text-termText">Print first or last lines of a file</span>
+                  <span class="text-termGreen font-semibold">tree [dir]</span><span class="text-termText">Display directory tree structure</span>
+                  <span class="text-termGreen font-semibold">find [pattern]</span><span class="text-termText">Search files across the virtual filesystem</span>
+                  <span class="text-termGreen font-semibold">grep &lt;term&gt; [file]</span><span class="text-termText">Search text in files or pipe output (<span class="text-termCyan">| grep AWS</span>)</span>
+                </div>
               </div>
-              <p class="text-xs text-termMuted pt-1">Tip: Use <span class="text-termCyan">Up/Down</span> arrows for command history and <span class="text-termCyan">Tab</span> for autocomplete.</p>
+
+              <div>
+                <p class="text-termAmber font-semibold mb-1.5">Portfolio Shortcuts:</p>
+                <div class="grid grid-cols-1 sm:grid-cols-[170px_1fr] gap-y-1 gap-x-4 pl-2 border-l-2 border-termBorder text-xs sm:text-sm">
+                  <span class="text-termCyan font-semibold">summary / about</span><span class="text-termText">Render bio & engineering focus</span>
+                  <span class="text-termCyan font-semibold">experience / work</span><span class="text-termText">Display career timeline & roles</span>
+                  <span class="text-termCyan font-semibold">stack / skills</span><span class="text-termText">View cloud, infra, language & observability stack</span>
+                  <span class="text-termCyan font-semibold">projects</span><span class="text-termText">Browse featured builds & homelab architecture</span>
+                  <span class="text-termCyan font-semibold">links / contact</span><span class="text-termText">Clickable GitHub, LinkedIn & email</span>
+                </div>
+              </div>
+
+              <div>
+                <p class="text-termAmber font-semibold mb-1.5">System & DevOps Tools:</p>
+                <div class="grid grid-cols-1 sm:grid-cols-[170px_1fr] gap-y-1 gap-x-4 pl-2 border-l-2 border-termBorder text-xs sm:text-sm">
+                  <span class="text-termPurple font-semibold">neofetch</span><span class="text-termText">Display system & engineer specs card</span>
+                  <span class="text-termPurple font-semibold">kubectl get pods</span><span class="text-termText">Inspect homelab k3s cluster pods, nodes & namespaces</span>
+                  <span class="text-termPurple font-semibold">docker ps</span><span class="text-termText">List running containers</span>
+                  <span class="text-termPurple font-semibold">git status / log</span><span class="text-termText">Inspect repository status and commit history</span>
+                  <span class="text-termPurple font-semibold">ps aux / uname -a</span><span class="text-termText">Process table, kernel info, <span class="text-termMuted">env, history, whoami, clear</span></span>
+                </div>
+              </div>
             </div>
           `
+        },
+
+        ls: {
+          desc: 'List directory contents',
+          aliases: ['ll', 'la'],
+          run: (args, rawCmd) => {
+            let showAll = rawCmd.startsWith('la') || rawCmd.startsWith('ll');
+            let longFormat = rawCmd.startsWith('ll');
+            let humanReadable = rawCmd.startsWith('ll');
+            let targetArg = null;
+
+            for (const arg of args) {
+              if (arg.startsWith('-')) {
+                if (arg.includes('a')) showAll = true;
+                if (arg.includes('l')) longFormat = true;
+                if (arg.includes('h')) humanReadable = true;
+              } else {
+                targetArg = arg;
+              }
+            }
+
+            const targetPath = resolvePath(targetArg || '.');
+            const node = VFS[targetPath];
+
+            if (!node) {
+              return `<span class="text-termRed">ls: cannot access '${escapeHTML(targetArg)}': No such file or directory</span>`;
+            }
+
+            // If ls is called directly on a single file
+            if (node.type === 'file') {
+              const name = targetPath.split('/').pop();
+              if (!longFormat) return `<span class="text-termText">${escapeHTML(name)}</span>`;
+              const sizeStr = formatSize(node.content.length, humanReadable);
+              return `<pre class="whitespace-pre text-termText">${node.perms}  1 ${node.owner} ${node.group} ${sizeStr} ${node.mtime} ${escapeHTML(name)}</pre>`;
+            }
+
+            let entries = [...node.children];
+            if (!showAll) {
+              entries = entries.filter((name) => !name.startsWith('.'));
+            } else {
+              entries = ['.', '..', ...entries];
+            }
+
+            if (!longFormat) {
+              const itemsHTML = entries
+                .map((name) => {
+                  if (name === '.' || name === '..') {
+                    return `<span class="text-termCyan font-bold">${name}/</span>`;
+                  }
+                  const childPath = (targetPath === '/' ? '' : targetPath) + '/' + name;
+                  const child = VFS[childPath];
+                  if (child && child.type === 'dir') {
+                    return `<span class="text-termCyan font-bold">${escapeHTML(name)}/</span>`;
+                  }
+                  if (name.endsWith('.sh') || name.endsWith('.log')) {
+                    return `<span class="text-termGreen">${escapeHTML(name)}</span>`;
+                  }
+                  return `<span class="text-termText">${escapeHTML(name)}</span>`;
+                })
+                .join('   ');
+              return `<div class="flex flex-wrap gap-x-5 gap-y-1">${itemsHTML}</div>`;
+            }
+
+            const lines = [`<span class="text-termMuted">total ${entries.length * 4}</span>`];
+            for (const name of entries) {
+              if (name === '.' || name === '..') {
+                const refPath = name === '.' ? targetPath : resolvePath('..', targetPath);
+                const refNode = VFS[refPath] || node;
+                const sizeStr = formatSize(4096, humanReadable);
+                lines.push(
+                  `${refNode.perms}  2 ${refNode.owner.padEnd(5)} ${refNode.group.padEnd(8)} ${sizeStr} ${refNode.mtime} <span class="text-termCyan font-bold">${name}/</span>`
+                );
+                continue;
+              }
+              const childPath = (targetPath === '/' ? '' : targetPath) + '/' + name;
+              const child = VFS[childPath];
+              const isDir = child.type === 'dir';
+              const byteLen = isDir ? 4096 : child.content.length;
+              const sizeStr = formatSize(byteLen, humanReadable);
+              const styledName = isDir
+                ? `<span class="text-termCyan font-bold">${escapeHTML(name)}/</span>`
+                : `<span class="text-termText">${escapeHTML(name)}</span>`;
+              lines.push(
+                `${child.perms}  ${isDir ? '2' : '1'} ${child.owner.padEnd(5)} ${child.group.padEnd(8)} ${sizeStr} ${child.mtime} ${styledName}`
+              );
+            }
+            return `<pre class="overflow-x-auto whitespace-pre leading-relaxed text-termText">${lines.join('\n')}</pre>`;
+          }
+        },
+
+        cd: {
+          desc: 'Change directory',
+          aliases: [],
+          run: (args) => {
+            const targetArg = args[0] || '~';
+            const targetPath = resolvePath(targetArg);
+            const node = VFS[targetPath];
+
+            if (!node) {
+              return `<span class="text-termRed">bash: cd: ${escapeHTML(targetArg)}: No such file or directory</span>`;
+            }
+            if (node.type !== 'dir') {
+              return `<span class="text-termRed">bash: cd: ${escapeHTML(targetArg)}: Not a directory</span>`;
+            }
+
+            currentDir = targetPath;
+            promptCwdEl.textContent = formatPromptPath(currentDir);
+            return '';
+          }
+        },
+
+        pwd: {
+          desc: 'Print working directory',
+          aliases: [],
+          run: () => `<span class="text-termText">${escapeHTML(currentDir)}</span>`
+        },
+
+        cat: {
+          desc: 'Read file contents',
+          aliases: ['less', 'more'],
+          run: (args) => {
+            if (!args.length) {
+              return `<span class="text-termRed">cat: missing file operand. Try <span class="text-termGreen">'cat about.md'</span></span>`;
+            }
+            const blocks = [];
+            for (const arg of args) {
+              const targetPath = resolvePath(arg);
+              const node = VFS[targetPath];
+              if (!node) {
+                blocks.push(`<span class="text-termRed">cat: ${escapeHTML(arg)}: No such file or directory</span>`);
+              } else if (node.type === 'dir') {
+                blocks.push(`<span class="text-termRed">cat: ${escapeHTML(arg)}: Is a directory</span>`);
+              } else {
+                blocks.push(renderFormattedFile(targetPath, node.content));
+              }
+            }
+            return blocks.join('<div class="my-2"></div>');
+          }
+        },
+
+        head: {
+          desc: 'Output first lines of a file',
+          aliases: [],
+          run: (args) => {
+            const fileArg = args.find((a) => !a.startsWith('-'));
+            if (!fileArg) return `<span class="text-termRed">head: missing file operand</span>`;
+            const targetPath = resolvePath(fileArg);
+            const node = VFS[targetPath];
+            if (!node) return `<span class="text-termRed">head: cannot open '${escapeHTML(fileArg)}': No such file or directory</span>`;
+            if (node.type === 'dir') return `<span class="text-termRed">head: error reading '${escapeHTML(fileArg)}': Is a directory</span>`;
+            const lines = node.content.split('\n').slice(0, 5).join('\n');
+            return `<pre class="whitespace-pre-wrap text-termText">${escapeHTML(lines)}</pre>`;
+          }
+        },
+
+        tail: {
+          desc: 'Output last lines of a file',
+          aliases: [],
+          run: (args) => {
+            const fileArg = args.find((a) => !a.startsWith('-'));
+            if (!fileArg) return `<span class="text-termRed">tail: missing file operand</span>`;
+            const targetPath = resolvePath(fileArg);
+            const node = VFS[targetPath];
+            if (!node) return `<span class="text-termRed">tail: cannot open '${escapeHTML(fileArg)}': No such file or directory</span>`;
+            if (node.type === 'dir') return `<span class="text-termRed">tail: error reading '${escapeHTML(fileArg)}': Is a directory</span>`;
+            const lines = node.content.split('\n').slice(-5).join('\n');
+            return `<pre class="whitespace-pre-wrap text-termText">${escapeHTML(lines)}</pre>`;
+          }
+        },
+
+        tree: {
+          desc: 'List contents of directories in a tree-like format',
+          aliases: [],
+          run: (args) => {
+            const targetArg = args[0] || '.';
+            const targetPath = resolvePath(targetArg);
+            const node = VFS[targetPath];
+            if (!node) return `<span class="text-termRed">${escapeHTML(targetArg)} [error opening dir]</span>`;
+            if (node.type !== 'dir') return `<span class="text-termText">${escapeHTML(targetArg)}</span>`;
+
+            const header = `<span class="text-termCyan font-bold">${escapeHTML(formatPromptPath(targetPath))}</span>`;
+            const lines = buildTreeLines(targetPath);
+            return `<pre class="whitespace-pre leading-relaxed text-termText">${[header, ...lines].join('\n')}</pre>`;
+          }
+        },
+
+        find: {
+          desc: 'Search for files in directory hierarchy',
+          aliases: [],
+          run: (args) => {
+            const query = (args[0] || '').toLowerCase();
+            const matches = Object.keys(VFS)
+              .filter((p) => p.startsWith(currentDir))
+              .filter((p) => !query || p.toLowerCase().includes(query))
+              .map((p) => {
+                if (p === currentDir) return '.';
+                return '.' + p.slice(currentDir === '/' ? 0 : currentDir.length);
+              });
+
+            if (!matches.length) {
+              return `<span class="text-termMuted">No matching paths found under ${escapeHTML(formatPromptPath(currentDir))}</span>`;
+            }
+            return `<pre class="whitespace-pre-wrap text-termText">${matches.map(escapeHTML).join('\n')}</pre>`;
+          }
+        },
+
+        grep: {
+          desc: 'Search text patterns across virtual files',
+          aliases: [],
+          run: (args) => {
+            if (!args.length) {
+              return `<span class="text-termRed">Usage: grep &lt;pattern&gt; [file]</span>`;
+            }
+            const term = args[0];
+            const regex = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+            const targetFile = args[1];
+
+            const filesToSearch = targetFile
+              ? [resolvePath(targetFile)]
+              : Object.keys(VFS).filter((p) => p.startsWith(HOME_DIR) && VFS[p].type === 'file');
+
+            const results = [];
+            for (const filePath of filesToSearch) {
+              const node = VFS[filePath];
+              if (!node || node.type !== 'file') continue;
+              const relName = formatPromptPath(filePath);
+              node.content.split('\n').forEach((line) => {
+                if (line.toLowerCase().includes(term.toLowerCase())) {
+                  const highlighted = escapeHTML(line).replace(
+                    regex,
+                    '<span class="bg-termAmber/25 text-termAmber font-bold">$1</span>'
+                  );
+                  results.push(`<span class="text-termPurple">${escapeHTML(relName)}</span>:<span class="text-termText">${highlighted}</span>`);
+                }
+              });
+            }
+
+            if (!results.length) {
+              return `<span class="text-termMuted">No matches found for '${escapeHTML(term)}'</span>`;
+            }
+            return `<pre class="whitespace-pre-wrap leading-relaxed">${results.join('\n')}</pre>`;
+          }
         },
 
         summary: {
-          description: 'Concise bio & engineering summary',
+          desc: 'Display bio & summary',
           aliases: ['about'],
-          execute: () => `
-            <div class="space-y-2.5 max-w-3xl pl-2 border-l-2 border-termGreen/60">
-              <p class="text-termGreen font-bold text-base">Kunal Bangia — Staff Systems & Platform Engineer</p>
-              <p class="text-termMuted text-xs">📍 Melbourne, Victoria, Australia</p>
-              <p class="text-termText">
-                Platform and cloud infrastructure engineer focused on designing resilient, self-service developer platforms, automated AWS landing zones, and Kubernetes orchestration at enterprise scale.
-              </p>
-              <p class="text-termText">
-                Core stack revolves around <span class="text-termCyan">AWS</span>, <span class="text-termCyan">Kubernetes</span>, <span class="text-termCyan">Terraform Enterprise</span>, <span class="text-termCyan">Temporal Cloud</span>, <span class="text-termAmber">Go</span>, and <span class="text-termAmber">Python</span>. Outside of work, I enjoy tinkering with self-hosted homelab clusters, GitOps workflows, and local AI infrastructure.
-              </p>
-            </div>
-          `
+          run: () => renderFormattedFile('/home/guest/about.md', VFS['/home/guest/about.md'].content)
         },
 
         experience: {
-          description: 'Career highlights & roles',
+          desc: 'Display career history',
           aliases: ['work', 'career'],
-          execute: () => `
-            <div class="space-y-4 max-w-3xl">
-              <p class="text-termAmber font-semibold">Career Highlights:</p>
-
-              <div class="pl-3 border-l-2 border-termCyan/70 space-y-1">
-                <div class="flex flex-wrap items-baseline justify-between gap-2">
-                  <span class="text-termGreen font-bold">Staff Systems & Platform Engineer</span>
-                  <span class="text-xs text-termMuted">Commonwealth Bank of Australia</span>
-                </div>
-                <p class="text-termText text-xs sm:text-sm">
-                  Architecting enterprise AWS account provisioning workflows, Terraform Enterprise modules, and durable orchestration pipelines using Temporal Cloud and Go.
-                </p>
-              </div>
-
-              <div class="pl-3 border-l-2 border-termBorder space-y-1">
-                <div class="flex flex-wrap items-baseline justify-between gap-2">
-                  <span class="text-termCyan font-semibold">Senior Cloud Engineer</span>
-                  <span class="text-xs text-termMuted">Rackspace Technology</span>
-                </div>
-                <p class="text-termText text-xs sm:text-sm">
-                  Delivered multi-account AWS cloud architecture, automated CI/CD pipelines, and production reliability engineering for enterprise workloads.
-                </p>
-              </div>
-
-              <div class="pl-3 border-l-2 border-termBorder space-y-1">
-                <div class="flex flex-wrap items-baseline justify-between gap-2">
-                  <span class="text-termCyan font-semibold">Senior CloudOps Engineer</span>
-                  <span class="text-xs text-termMuted">AC3</span>
-                </div>
-                <p class="text-termText text-xs sm:text-sm">
-                  Managed high-availability cloud operations, infrastructure-as-code migrations, security compliance, and incident automation across government and commercial clients.
-                </p>
-              </div>
-
-              <div class="pl-3 border-l-2 border-termBorder space-y-1">
-                <div class="flex flex-wrap items-baseline justify-between gap-2">
-                  <span class="text-termCyan font-semibold">Cloud Engineer</span>
-                  <span class="text-xs text-termMuted">Cloudten Industries</span>
-                </div>
-                <p class="text-termText text-xs sm:text-sm">
-                  Built cloud-native deployments, automated environment provisioning, and observability stacks on AWS.
-                </p>
-              </div>
-            </div>
-          `
+          run: () => renderFormattedFile('/home/guest/experience.log', VFS['/home/guest/experience.log'].content)
         },
 
         stack: {
-          description: 'Technical stack & tooling',
+          desc: 'Display technical stack',
           aliases: ['skills', 'tech'],
-          execute: () => `
-            <div class="space-y-3 max-w-3xl">
-              <p class="text-termAmber font-semibold">Technical Stack:</p>
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div class="p-3 rounded-lg bg-termSurface/80 border border-termBorder">
-                  <p class="text-termCyan font-semibold mb-1.5">Cloud & Infra</p>
-                  <ul class="space-y-1 text-xs sm:text-sm text-termText">
-                    <li>• AWS (Landing Zones, IAM, EKS)</li>
-                    <li>• Kubernetes & k3s</li>
-                    <li>• Terraform Enterprise</li>
-                    <li>• ECS Fargate & Docker</li>
-                    <li>• ArgoCD & Kargo GitOps</li>
-                  </ul>
-                </div>
-
-                <div class="p-3 rounded-lg bg-termSurface/80 border border-termBorder">
-                  <p class="text-termGreen font-semibold mb-1.5">Languages & Automation</p>
-                  <ul class="space-y-1 text-xs sm:text-sm text-termText">
-                    <li>• Go (Golang)</li>
-                    <li>• Python & Flask</li>
-                    <li>• Bash / Shell Scripting</li>
-                    <li>• Temporal Cloud</li>
-                    <li>• GitHub Actions</li>
-                  </ul>
-                </div>
-
-                <div class="p-3 rounded-lg bg-termSurface/80 border border-termBorder">
-                  <p class="text-termPurple font-semibold mb-1.5">Security & Observability</p>
-                  <ul class="space-y-1 text-xs sm:text-sm text-termText">
-                    <li>• Wiz Cloud Security</li>
-                    <li>• SonarQube</li>
-                    <li>• Prometheus</li>
-                    <li>• Grafana</li>
-                    <li>• Grafana Loki</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          `
+          run: () => renderFormattedFile('/home/guest/stack.yaml', VFS['/home/guest/stack.yaml'].content)
         },
 
         projects: {
-          description: 'Featured builds & homelab projects',
+          desc: 'Display all project files',
           aliases: ['builds'],
-          execute: () => `
-            <div class="space-y-3.5 max-w-3xl">
-              <p class="text-termAmber font-semibold">Selected Projects & Architecture:</p>
-
-              <div class="p-3 rounded-lg bg-termSurface/70 border border-termBorder space-y-1">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="text-termGreen font-bold">01. Worthly — Multi-Currency Portfolio & CGT Tracker</span>
-                  <span class="text-xs px-2 py-0.5 rounded bg-termGreen/15 text-termGreen">Python · Flask · SQLite · React · k3s</span>
-                </div>
-                <p class="text-termText text-xs sm:text-sm">
-                  Self-hosted personal wealth, multi-currency holdings, and Australian Capital Gains Tax (CGT) lot-matching tracker running on a local k3s cluster.
-                </p>
-              </div>
-
-              <div class="p-3 rounded-lg bg-termSurface/70 border border-termBorder space-y-1">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="text-termCyan font-bold">02. Enterprise AWS Landing Zone Provisioning</span>
-                  <span class="text-xs px-2 py-0.5 rounded bg-termCyan/15 text-termCyan">Temporal Cloud · TFE · Go · AWS</span>
-                </div>
-                <p class="text-termText text-xs sm:text-sm">
-                  Fault-tolerant, durable workflow orchestration automating end-to-end AWS account vending, baseline guardrails, networking, and Terraform Enterprise workspace lifecycles.
-                </p>
-              </div>
-
-              <div class="p-3 rounded-lg bg-termSurface/70 border border-termBorder space-y-1">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="text-termPurple font-bold">03. Homelab GitOps Cluster</span>
-                  <span class="text-xs px-2 py-0.5 rounded bg-termPurple/15 text-termPurple">Alpine Linux · k3s · ArgoCD · Kargo</span>
-                </div>
-                <p class="text-termText text-xs sm:text-sm">
-                  Lightweight Alpine Linux Kubernetes nodes managed declaratively via ArgoCD and Kargo promotion pipelines, hosting Home Assistant, observability stacks, and internal tools.
-                </p>
-              </div>
-            </div>
-          `
+          run: () => {
+            const projectFiles = ['/home/guest/projects/worthly.md', '/home/guest/projects/aws-landing-zone.md', '/home/guest/projects/homelab-gitops.md'];
+            return projectFiles
+              .map((p) => `<div class="p-3 rounded-lg bg-termSurface/70 border border-termBorder">${renderFormattedFile(p, VFS[p].content)}</div>`)
+              .join('<div class="my-2.5"></div>');
+          }
         },
 
         links: {
-          description: 'Social profiles & contact handles',
+          desc: 'Display social & contact links',
           aliases: ['contact', 'socials'],
-          execute: () => `
+          run: () => `
             <div class="space-y-2 max-w-xl pl-2 border-l-2 border-termPurple/70">
               <p class="text-termAmber font-semibold">Connect & Links:</p>
               <div class="space-y-1.5 text-xs sm:text-sm">
@@ -464,44 +781,260 @@
           `
         },
 
-        whoami: {
-          description: 'Display current user info',
+        neofetch: {
+          desc: 'System & engineer information card',
+          aliases: ['fastfetch'],
+          run: () => {
+            const mins = Math.max(1, Math.floor((Date.now() - sessionStart) / 60000));
+            return `
+              <div class="grid grid-cols-1 md:grid-cols-[auto_1fr] gap-6 items-center p-3 rounded-lg bg-termSurface/50 border border-termBorder/70 max-w-3xl">
+                <pre class="text-termCyan font-bold leading-tight text-xs select-none">
+       /\\
+      /  \\
+     / /\\ \\
+    / ____ \\
+   /_/    \\_\\
+  kbdevops@k3s</pre>
+                <div class="space-y-1 text-xs sm:text-sm">
+                  <div><span class="text-termCyan font-bold">guest</span><span class="text-termMuted">@</span><span class="text-termGreen font-bold">kbdevops.github.io</span></div>
+                  <div class="text-termMuted">-------------------------------</div>
+                  <div><span class="text-termCyan font-semibold">OS:</span> Alpine Linux v3.20 (WebAssembly/Browser)</div>
+                  <div><span class="text-termCyan font-semibold">Host:</span> GitHub Pages Edge CDN</div>
+                  <div><span class="text-termCyan font-semibold">Kernel:</span> 6.6.65-0-lts x86_64</div>
+                  <div><span class="text-termCyan font-semibold">Uptime:</span> ${mins} min${mins === 1 ? '' : 's'}</div>
+                  <div><span class="text-termCyan font-semibold">Shell:</span> kbsh 2.0 (POSIX-compatible)</div>
+                  <div><span class="text-termCyan font-semibold">Role:</span> Staff Systems & Platform Engineer</div>
+                  <div><span class="text-termCyan font-semibold">Location:</span> Melbourne, VIC, Australia</div>
+                  <div><span class="text-termCyan font-semibold">Stack:</span> AWS · K8s · TFE · Temporal · Go · Python</div>
+                  <div class="pt-1.5 flex gap-1.5">
+                    <span class="w-4 h-3 rounded-sm bg-termRed inline-block"></span>
+                    <span class="w-4 h-3 rounded-sm bg-termGreen inline-block"></span>
+                    <span class="w-4 h-3 rounded-sm bg-termAmber inline-block"></span>
+                    <span class="w-4 h-3 rounded-sm bg-termCyan inline-block"></span>
+                    <span class="w-4 h-3 rounded-sm bg-termPurple inline-block"></span>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+        },
+
+        kubectl: {
+          desc: 'Inspect homelab & platform k3s cluster resources',
+          aliases: ['k'],
+          run: (args) => {
+            const sub = (args[0] || '').toLowerCase();
+            const res = (args[1] || '').toLowerCase();
+
+            if (sub === 'get' && (res === 'pods' || res === 'po' || res === 'pod')) {
+              return `
+                <pre class="overflow-x-auto whitespace-pre text-xs sm:text-sm leading-relaxed text-termText"><span class="text-termMuted">NAMESPACE       NAME                                      READY   STATUS    RESTARTS   AGE</span>
+default         worthly-api-6d8f9c7b4-xk92p               1/1     <span class="text-termGreen">Running</span>   0          14d
+default         worthly-ui-5b7c8d9f2-m4n8q                1/1     <span class="text-termGreen">Running</span>   0          14d
+argocd          argocd-server-7f9b8c6d5-9v2lp             1/1     <span class="text-termGreen">Running</span>   0          42d
+kargo           kargo-controller-6c5d4e3f2-7w8zr          1/1     <span class="text-termGreen">Running</span>   0          29d
+monitoring      prometheus-k3s-0                          2/2     <span class="text-termGreen">Running</span>   0          61d
+monitoring      grafana-loki-stack-8a7b6c5d4-3t2ym        1/1     <span class="text-termGreen">Running</span>   0          61d</pre>
+              `;
+            }
+
+            if (sub === 'get' && (res === 'nodes' || res === 'no' || res === 'node')) {
+              return `
+                <pre class="overflow-x-auto whitespace-pre text-xs sm:text-sm leading-relaxed text-termText"><span class="text-termMuted">NAME             STATUS   ROLES                  AGE    VERSION</span>
+alpine-k3s-01    <span class="text-termGreen">Ready</span>    control-plane,master   184d   v1.31.3+k3s1
+alpine-k3s-02    <span class="text-termGreen">Ready</span>    worker                 184d   v1.31.3+k3s1
+alpine-k3s-03    <span class="text-termGreen">Ready</span>    worker                 112d   v1.31.3+k3s1</pre>
+              `;
+            }
+
+            if (sub === 'get' && (res === 'ns' || res === 'namespaces')) {
+              return `
+                <pre class="overflow-x-auto whitespace-pre text-xs sm:text-sm leading-relaxed text-termText"><span class="text-termMuted">NAME              STATUS   AGE</span>
+default           <span class="text-termGreen">Active</span>   184d
+kube-system       <span class="text-termGreen">Active</span>   184d
+argocd            <span class="text-termGreen">Active</span>   180d
+kargo             <span class="text-termGreen">Active</span>   95d
+monitoring        <span class="text-termGreen">Active</span>   178d</pre>
+              `;
+            }
+
+            return `<span class="text-termMuted">Usage: kubectl get [pods | nodes | ns]</span>`;
+          }
+        },
+
+        docker: {
+          desc: 'Inspect running containers',
           aliases: [],
-          execute: () => `
-            <div class="text-termText">
-              <span class="text-termGreen font-semibold">guest</span> — visiting <span class="text-termCyan">kbdevops.github.io</span> (read-only shell session; root privileges locked in homelab).
-            </div>
+          run: (args) => {
+            if (args[0] === 'ps') {
+              return `
+                <pre class="overflow-x-auto whitespace-pre text-xs sm:text-sm leading-relaxed text-termText"><span class="text-termMuted">CONTAINER ID   IMAGE                              STATUS          PORTS                    NAMES</span>
+8f3a91c2b401   ghcr.io/kbdevops/worthly:latest    Up 2 weeks      0.0.0.0:8080->8080/tcp   worthly
+4c19e8d7a210   temporalio/auto-setup:1.25.2       Up 3 weeks      7233/tcp                 temporal-dev
+9a02b7f6e543   grafana/grafana:11.3.0             Up 6 weeks      0.0.0.0:3000->3000/tcp   grafana</pre>
+              `;
+            }
+            return `<span class="text-termMuted">Usage: docker ps</span>`;
+          }
+        },
+
+        git: {
+          desc: 'Inspect repository status and logs',
+          aliases: [],
+          run: (args) => {
+            const sub = (args[0] || '').toLowerCase();
+            if (sub === 'status') {
+              return `
+                <pre class="whitespace-pre-wrap text-xs sm:text-sm text-termText">On branch <span class="text-termGreen font-semibold">main</span>
+Your branch is up to date with <span class="text-termCyan">'origin/main'</span>.
+
+nothing to commit, working tree clean</pre>
+              `;
+            }
+            if (sub === 'log') {
+              return `
+                <pre class="whitespace-pre-wrap text-xs sm:text-sm leading-relaxed text-termText"><span class="text-termAmber">commit 9e4d21a (HEAD -> main, origin/main)</span>
+Author: Kunal Bangia &lt;hello@kbdevops.github.io&gt;
+Date:   Sat Dec 12 20:00:00 2026 +1100
+
+    feat(shell): add virtual POSIX filesystem, piping, and k3s commands
+
+<span class="text-termAmber">commit 4b1c80f</span>
+Author: Kunal Bangia &lt;hello@kbdevops.github.io&gt;
+Date:   Sat Dec 12 19:47:00 2026 +1100
+
+    feat: initial terminal portfolio deployment</pre>
+              `;
+            }
+            return `<span class="text-termMuted">Usage: git [status | log]</span>`;
+          }
+        },
+
+        ps: {
+          desc: 'Report process snapshot',
+          aliases: [],
+          run: () => `
+            <pre class="overflow-x-auto whitespace-pre text-xs sm:text-sm leading-relaxed text-termText"><span class="text-termMuted">PID   USER     TIME  COMMAND</span>
+  1   root     0:01  /sbin/init
+ 42   kunal    0:04  /usr/bin/k3s server --disable traefik
+ 88   kunal    0:02  /usr/local/bin/temporal-worker --namespace landing-zone
+104   guest    0:00  -kbsh (interactive browser shell)
+119   guest    0:00  ps aux</pre>
           `
+        },
+
+        uname: {
+          desc: 'Print system kernel information',
+          aliases: [],
+          run: (args) => {
+            if (args.includes('-a')) {
+              return `<span class="text-termText">Linux kbdevops.github.io 6.6.65-0-lts #1-Alpine SMP PREEMPT_DYNAMIC x86_64 GNU/Linux</span>`;
+            }
+            return `<span class="text-termText">Linux</span>`;
+          }
+        },
+
+        whoami: {
+          desc: 'Print effective user name',
+          aliases: [],
+          run: () => `<span class="text-termGreen font-semibold">guest</span>`
+        },
+
+        id: {
+          desc: 'Print user and group IDs',
+          aliases: [],
+          run: () => `<span class="text-termText">uid=1000(guest) gid=1000(guest) groups=1000(guest),998(visitors)</span>`
+        },
+
+        date: {
+          desc: 'Print current system date and time',
+          aliases: [],
+          run: () => `<span class="text-termText">${escapeHTML(new Date().toString())}</span>`
+        },
+
+        uptime: {
+          desc: 'Tell how long the system has been running',
+          aliases: [],
+          run: () => {
+            const mins = Math.max(1, Math.floor((Date.now() - sessionStart) / 60000));
+            return `<span class="text-termText">${new Date().toTimeString().slice(0, 8)} up ${mins} min, 1 user, load average: 0.04, 0.08, 0.05</span>`;
+          }
+        },
+
+        env: {
+          desc: 'Display environment variables',
+          aliases: ['printenv'],
+          run: () => `
+            <pre class="whitespace-pre-wrap text-xs sm:text-sm text-termText">USER=guest
+HOME=/home/guest
+PWD=${escapeHTML(currentDir)}
+SHELL=/bin/kbsh
+HOSTNAME=kbdevops.github.io
+AWS_DEFAULT_REGION=ap-southeast-2
+TERM=xterm-256color</pre>
+          `
+        },
+
+        echo: {
+          desc: 'Display a line of text',
+          aliases: [],
+          run: (args) => {
+            const expanded = args.map((a) => {
+              if (a === '$PWD') return currentDir;
+              if (a === '$HOME') return HOME_DIR;
+              if (a === '$USER') return 'guest';
+              if (a === '$SHELL') return '/bin/kbsh';
+              return a;
+            });
+            return `<span class="text-termText">${escapeHTML(expanded.join(' '))}</span>`;
+          }
+        },
+
+        history: {
+          desc: 'Display command history',
+          aliases: [],
+          run: () => {
+            if (!commandHistory.length) return `<span class="text-termMuted">No commands in history yet.</span>`;
+            const lines = commandHistory.map((cmd, idx) => `${String(idx + 1).padStart(4, ' ')}  ${escapeHTML(cmd)}`);
+            return `<pre class="whitespace-pre-wrap text-termText">${lines.join('\n')}</pre>`;
+          }
+        },
+
+        man: {
+          desc: 'Display manual page for a command',
+          aliases: [],
+          run: (args) => {
+            const target = (args[0] || '').toLowerCase();
+            if (!target) return `<span class="text-termMuted">What manual page do you want? For example, try 'man ls'.</span>`;
+            const resolved = resolveCommand(target);
+            if (!resolved) return `<span class="text-termRed">No manual entry for ${escapeHTML(target)}</span>`;
+            return `<div class="space-y-1"><p class="text-termCyan font-bold">NAME</p><p class="pl-4 text-termText">${escapeHTML(resolved.key)} — ${escapeHTML(resolved.handler.desc)}</p></div>`;
+          }
         },
 
         sudo: {
-          description: 'Execute a command as superuser',
+          desc: 'Execute a command as superuser',
           aliases: [],
-          execute: () => `
-            <div class="text-termRed">
-              guest is not in the sudoers file. This incident will be reported.
-            </div>
-          `
+          run: () => `<span class="text-termRed">guest is not in the sudoers file. This incident will be reported to /var/log/auth.log.</span>`
         },
 
         banner: {
-          description: 'Reprint welcome ASCII banner',
+          desc: 'Reprint welcome ASCII banner',
           aliases: [],
-          execute: () => `
+          run: () => `
             <div class="space-y-3">
               <pre class="ascii-art text-termText font-bold overflow-x-auto py-1 text-[10px] sm:text-xs md:text-sm">${ASCII_BANNER}</pre>
               <div class="space-y-1 text-termText">
-                <p>Type <span class="text-termGreen font-semibold">'help'</span> to see the list of available commands.</p>
-                <p>Type <span class="text-termCyan font-semibold">'summary'</span> to display my summary.</p>
+                <p>Type <span class="text-termGreen font-semibold">'help'</span> for commands or <span class="text-termCyan font-semibold">'ls -lah'</span> to explore files.</p>
               </div>
             </div>
           `
         },
 
         clear: {
-          description: 'Clear terminal screen',
+          desc: 'Clear terminal screen',
           aliases: ['cls'],
-          execute: () => null
+          run: () => null
         }
       };
 
@@ -517,16 +1050,35 @@
         return null;
       }
 
-      // Append an executed command + response block to the terminal
+      // Filter rendered HTML output through `| grep <term>`
+      function applyGrepPipe(htmlOutput, grepTerm) {
+        if (!grepTerm) return htmlOutput;
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = htmlOutput;
+        const plainLines = tempDiv.innerText.split('\n');
+        const regex = new RegExp(`(${grepTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+
+        const matched = plainLines
+          .filter((line) => line.toLowerCase().includes(grepTerm.toLowerCase()))
+          .map((line) =>
+            escapeHTML(line).replace(regex, '<span class="bg-termAmber/25 text-termAmber font-bold">$1</span>')
+          );
+
+        if (!matched.length) return '';
+        return `<pre class="whitespace-pre-wrap leading-relaxed text-termText">${matched.join('\n')}</pre>`;
+      }
+
+      // Execute full command string (supports `| grep <term>`)
       function runCommand(rawInput) {
         const trimmed = rawInput.trim();
+        const promptDisplay = formatPromptPath(currentDir);
 
-        // Echo the prompt line that was just submitted
+        // Echo submitted prompt line
         const echoBlock = document.createElement('div');
         echoBlock.innerHTML = `
           <div class="flex items-center flex-wrap gap-x-2">
             <span class="select-none">
-              <span class="text-termCyan">guest</span><span class="text-termMuted">@</span><span class="text-termGreen">kbdevops.github.io</span><span class="text-termMuted">:</span><span class="text-termCyan">~$</span>
+              <span class="text-termCyan">guest</span><span class="text-termMuted">@</span><span class="text-termGreen">kbdevops.github.io</span><span class="text-termMuted">:</span><span class="text-termCyan">${escapeHTML(promptDisplay)}$</span>
             </span>
             <span class="text-termText break-all">${escapeHTML(rawInput)}</span>
           </div>
@@ -534,13 +1086,19 @@
         outputEl.appendChild(echoBlock);
 
         if (trimmed !== '') {
-          // Record in command history (avoid consecutive duplicates)
           if (commandHistory[commandHistory.length - 1] !== trimmed) {
             commandHistory.push(trimmed);
           }
           historyIndex = commandHistory.length;
 
-          const baseWord = trimmed.split(/\s+/)[0].toLowerCase();
+          // Split optional pipe segment (e.g., `cat experience.log | grep AWS`)
+          const pipeParts = trimmed.split('|').map((s) => s.trim());
+          const primaryCmd = pipeParts[0];
+          const pipeCmd = pipeParts[1] || null;
+
+          const tokens = primaryCmd.split(/\s+/);
+          const baseWord = tokens[0].toLowerCase();
+          const args = tokens.slice(1);
 
           if (baseWord === 'clear' || baseWord === 'cls') {
             outputEl.innerHTML = '';
@@ -549,20 +1107,28 @@
           }
 
           const resolved = resolveCommand(baseWord);
-          const responseBlock = document.createElement('div');
-          responseBlock.className = 'mt-1.5 mb-3';
+          let resultHTML = '';
 
           if (resolved) {
-            responseBlock.innerHTML = resolved.handler.execute(trimmed);
+            resultHTML = resolved.handler.run(args, baseWord);
           } else {
-            responseBlock.innerHTML = `
-              <p class="text-termRed">
-                bash: ${escapeHTML(baseWord)}: command not found. Type <span class="text-termGreen font-semibold">'help'</span> for available commands.
-              </p>
-            `;
+            resultHTML = `<span class="text-termRed">bash: ${escapeHTML(baseWord)}: command not found. Type <span class="text-termGreen font-semibold">'help'</span> for available commands.</span>`;
           }
 
-          outputEl.appendChild(responseBlock);
+          // Apply `| grep <term>` if provided
+          if (pipeCmd && resultHTML) {
+            const pipeTokens = pipeCmd.split(/\s+/);
+            if (pipeTokens[0].toLowerCase() === 'grep' && pipeTokens[1]) {
+              resultHTML = applyGrepPipe(resultHTML, pipeTokens[1]);
+            }
+          }
+
+          if (resultHTML) {
+            const responseBlock = document.createElement('div');
+            responseBlock.className = 'mt-1.5 mb-3';
+            responseBlock.innerHTML = resultHTML;
+            outputEl.appendChild(responseBlock);
+          }
         }
 
         resetInput();
@@ -586,7 +1152,71 @@
         mirrorEl.textContent = inputEl.value;
       });
 
-      // Handle Enter, Up/Down history, Tab autocomplete, and Ctrl+L
+      // Smart Tab Autocomplete for BOTH command names and filesystem paths
+      function handleTabAutocomplete() {
+        const raw = inputEl.value;
+        const hasTrailingSpace = /\s$/.test(raw);
+        const parts = raw.trim().split(/\s+/);
+
+        // Case 1: Completing command name (first token, no trailing space)
+        if (parts.length === 1 && !hasTrailingSpace && raw.trim() !== '') {
+          const prefix = parts[0].toLowerCase();
+          const allCmds = [...new Set(
+            Object.keys(COMMANDS).concat(Object.values(COMMANDS).flatMap((c) => c.aliases || []))
+          )];
+          const matches = allCmds.filter((c) => c.startsWith(prefix));
+
+          if (matches.length === 1) {
+            inputEl.value = matches[0] + ' ';
+            mirrorEl.textContent = inputEl.value;
+          } else if (matches.length > 1) {
+            const hint = document.createElement('div');
+            hint.className = 'text-termMuted text-xs mt-1';
+            hint.textContent = matches.join('   ');
+            outputEl.appendChild(hint);
+            scrollToBottom();
+          }
+          return;
+        }
+
+        // Case 2: Completing a file or directory path argument
+        const partialPath = hasTrailingSpace ? '' : parts[parts.length - 1];
+        const lastSlashIdx = partialPath.lastIndexOf('/');
+        const dirPrefix = lastSlashIdx >= 0 ? partialPath.slice(0, lastSlashIdx + 1) : '';
+        const namePrefix = lastSlashIdx >= 0 ? partialPath.slice(lastSlashIdx + 1) : partialPath;
+
+        const searchDir = dirPrefix ? resolvePath(dirPrefix) : currentDir;
+        const dirNode = VFS[searchDir];
+        if (!dirNode || dirNode.type !== 'dir') return;
+
+        const candidates = dirNode.children.filter((name) => {
+          if (!namePrefix && name.startsWith('.')) return false;
+          return name.startsWith(namePrefix);
+        });
+
+        if (candidates.length === 1) {
+          const matchName = candidates[0];
+          const fullChildPath = (searchDir === '/' ? '' : searchDir) + '/' + matchName;
+          const isDir = VFS[fullChildPath] && VFS[fullChildPath].type === 'dir';
+          const completedArg = dirPrefix + matchName + (isDir ? '/' : '');
+
+          if (hasTrailingSpace) {
+            inputEl.value = raw + completedArg;
+          } else {
+            parts[parts.length - 1] = completedArg;
+            inputEl.value = parts.join(' ');
+          }
+          mirrorEl.textContent = inputEl.value;
+        } else if (candidates.length > 1) {
+          const hint = document.createElement('div');
+          hint.className = 'text-termCyan text-xs mt-1';
+          hint.textContent = candidates.join('   ');
+          outputEl.appendChild(hint);
+          scrollToBottom();
+        }
+      }
+
+      // Keyboard navigation: Enter, Ctrl+L, ArrowUp/ArrowDown, Tab
       inputEl.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
@@ -594,14 +1224,12 @@
           return;
         }
 
-        // Ctrl+L clears terminal screen just like standard bash
         if (e.ctrlKey && e.key.toLowerCase() === 'l') {
           e.preventDefault();
           outputEl.innerHTML = '';
           return;
         }
 
-        // Command history navigation (Up Arrow)
         if (e.key === 'ArrowUp') {
           e.preventDefault();
           if (commandHistory.length > 0 && historyIndex > 0) {
@@ -612,7 +1240,6 @@
           return;
         }
 
-        // Command history navigation (Down Arrow)
         if (e.key === 'ArrowDown') {
           e.preventDefault();
           if (historyIndex < commandHistory.length - 1) {
@@ -626,40 +1253,20 @@
           return;
         }
 
-        // Tab autocomplete for available commands & aliases
         if (e.key === 'Tab') {
           e.preventDefault();
-          const current = inputEl.value.trim().toLowerCase();
-          if (!current) return;
-
-          const allNames = Object.keys(COMMANDS).concat(
-            Object.values(COMMANDS).flatMap((c) => c.aliases || [])
-          );
-          const matches = [...new Set(allNames)].filter((cmd) => cmd.startsWith(current));
-
-          if (matches.length === 1) {
-            inputEl.value = matches[0];
-            mirrorEl.textContent = inputEl.value;
-          } else if (matches.length > 1) {
-            // Show matching candidates inline
-            const hint = document.createElement('div');
-            hint.className = 'text-termMuted text-xs mt-1';
-            hint.textContent = matches.join('   ');
-            outputEl.appendChild(hint);
-            scrollToBottom();
-          }
+          handleTabAutocomplete();
         }
       });
 
-      // Keep terminal input focused when clicking anywhere in the main terminal area
+      // Focus terminal input on click anywhere in viewport
       containerEl.addEventListener('click', (e) => {
-        // Do not steal focus if the user is selecting text or clicking a link/button
         if (window.getSelection().toString().length > 0) return;
         if (e.target.closest('a') || e.target.closest('button')) return;
         inputEl.focus();
       });
 
-      // Quick-tap command buttons for mobile and touch devices
+      // Quick-tap command buttons
       document.querySelectorAll('.quick-cmd').forEach((btn) => {
         btn.addEventListener('click', () => {
           const cmd = btn.getAttribute('data-cmd');
@@ -668,40 +1275,7 @@
         });
       });
 
-      // Download clean single-file index.html ready for GitHub Pages
-      downloadBtn.addEventListener('click', () => {
-        try {
-          // Clone current document to reset dynamic runtime state before saving
-          const clone = document.documentElement.cloneNode(true);
-          const cloneOutput = clone.querySelector('#terminal-output');
-          const cloneMirror = clone.querySelector('#input-mirror');
-          const cloneInput = clone.querySelector('#terminal-input');
-          const cloneToast = clone.querySelector('#status-toast');
-
-          if (cloneOutput) cloneOutput.innerHTML = '';
-          if (cloneMirror) cloneMirror.textContent = '';
-          if (cloneInput) cloneInput.setAttribute('value', '');
-          if (cloneToast) cloneToast.classList.add('hidden');
-
-          const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
-          const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-          const url = URL.createObjectURL(blob);
-
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = 'index.html';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-
-          showToast('Downloaded index.html!');
-        } catch (err) {
-          showToast('Download failed — try saving page source.');
-        }
-      });
-
-      // Initialize terminal on page load
+      // Boot shell on load
       window.addEventListener('load', () => {
         outputEl.innerHTML = getBannerHTML();
         inputEl.focus();
