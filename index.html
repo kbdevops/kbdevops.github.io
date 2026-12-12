@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>guest@kbdevops.github.io:~$ ~</title>
-  <!-- Load JetBrains Mono for crisp developer terminal typography -->
+  <!-- Load JetBrains Mono for authentic developer terminal rendering -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet" />
-  <!-- Load Tailwind CSS for layout and responsive utility classes -->
+  <!-- Load Tailwind CSS for responsive layout utilities -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -16,47 +16,68 @@
         extend: {
           fontFamily: {
             mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
-          },
-          colors: {
-            termBg: '#161b22',
-            termSurface: '#1c222b',
-            termBorder: '#2d3542',
-            termText: '#c9d1d9',
-            termMuted: '#8b949e',
-            termGreen: '#7ee787',
-            termCyan: '#79c0ff',
-            termAmber: '#e3b341',
-            termPurple: '#d2a8ff',
-            termRed: '#ff7b72',
           }
         }
       }
     };
   </script>
   <style>
-    /* Custom terminal scrollbar and cursor animations */
+    /* Theme CSS custom properties with default GitHub dark terminal palette */
+    :root {
+      --term-bg: #161b22;
+      --term-surface: #1c222b;
+      --term-border: #2d3542;
+      --term-text: #c9d1d9;
+      --term-muted: #8b949e;
+      --term-green: #7ee787;
+      --term-cyan: #79c0ff;
+      --term-amber: #e3b341;
+      --term-purple: #d2a8ff;
+      --term-red: #ff7b72;
+      --term-selection-bg: rgba(121, 192, 255, 0.2);
+      --term-selection-text: #79c0ff;
+    }
+
     html, body {
-      background-color: #161b22;
-      color: #c9d1d9;
+      background-color: var(--term-bg);
+      color: var(--term-text);
       font-family: 'JetBrains Mono', monospace;
       height: 100%;
       margin: 0;
       overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
+
+    ::selection {
+      background-color: var(--term-selection-bg);
+      color: var(--term-selection-text);
+    }
+
+    /* Utility classes mapped to active theme variables */
+    .bg-term-bg { background-color: var(--term-bg); }
+    .bg-term-surface { background-color: var(--term-surface); }
+    .border-term-border { border-color: var(--term-border); }
+    .text-term-text { color: var(--term-text); }
+    .text-term-muted { color: var(--term-muted); }
+    .text-term-green { color: var(--term-green); }
+    .text-term-cyan { color: var(--term-cyan); }
+    .text-term-amber { color: var(--term-amber); }
+    .text-term-purple { color: var(--term-purple); }
+    .text-term-red { color: var(--term-red); }
 
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
     }
     ::-webkit-scrollbar-track {
-      background: #161b22;
+      background: var(--term-bg);
     }
     ::-webkit-scrollbar-thumb {
-      background: #2d3542;
+      background: var(--term-border);
       border-radius: 4px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #3e4859;
+      filter: brightness(1.2);
     }
 
     @keyframes blink {
@@ -68,41 +89,72 @@
       display: inline-block;
       width: 0.6em;
       height: 1.2em;
-      background-color: #7ee787;
+      background-color: var(--term-green);
       vertical-align: text-bottom;
       animation: blink 1.05s infinite;
     }
 
-    /* Keep ASCII banner crisp without wrapping */
     .ascii-art {
       font-variant-ligatures: none;
       line-height: 1.15;
       letter-spacing: 0.02em;
     }
+
+    /* Optional retro CRT scanline overlay */
+    body.crt-enabled::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      background:
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%),
+        linear-gradient(90deg, rgba(255, 0, 0, 0.025), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.025));
+      background-size: 100% 3px, 6px 100%;
+    }
+
+    body.crt-enabled .crt-glow {
+      text-shadow: 0 0 8px rgba(126, 231, 135, 0.22);
+    }
+
+    /* Full-screen Matrix digital rain canvas */
+    #matrix-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(10, 14, 18, 0.96);
+      display: none;
+    }
+    #matrix-overlay.active {
+      display: block;
+    }
   </style>
 </head>
-<body class="bg-termBg text-termText font-mono antialiased selection:bg-termCyan/20 selection:text-termCyan flex flex-col min-h-screen">
+<body class="bg-term-bg text-term-text font-mono antialiased flex flex-col min-h-screen">
 
-  <!-- Subtle Floating Toast Notification -->
-  <div id="status-toast" class="fixed top-4 right-4 z-30 hidden px-3 py-1.5 rounded-md bg-termGreen/15 text-termGreen border border-termGreen/30 text-xs backdrop-blur transition-opacity">
-    Copied to clipboard!
+  <!-- Full-screen Matrix rain canvas overlay (exit via Esc, Ctrl+C, or click) -->
+  <div id="matrix-overlay" role="dialog" aria-label="Matrix screensaver">
+    <canvas id="matrix-canvas" class="w-full h-full block"></canvas>
+    <div class="fixed bottom-4 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-md bg-black/80 border border-white/15 text-xs text-term-green select-none">
+      Matrix mode active — press <span class="font-bold">Esc</span>, <span class="font-bold">Ctrl+C</span>, or click anywhere to exit
+    </div>
   </div>
 
-  <!-- Main Interactive Terminal Viewport -->
-  <main id="terminal-container" class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 pt-6 pb-24 cursor-text">
+  <!-- Full-screen Interactive Terminal Viewport -->
+  <main id="terminal-container" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-8 pt-6 pb-20 cursor-text crt-glow">
     <!-- Dynamic Command Output History -->
     <div id="terminal-output" class="space-y-4 text-xs sm:text-sm md:text-[15px] leading-relaxed"></div>
 
     <!-- Active Prompt Input Line -->
     <div id="prompt-line" class="mt-4 flex items-center flex-wrap sm:flex-nowrap text-xs sm:text-sm md:text-[15px] leading-relaxed">
-      <div class="shrink-0 mr-2 select-none">
-        <span class="text-termCyan">guest</span><span class="text-termMuted">@</span><span class="text-termGreen">kbdevops.github.io</span><span class="text-termMuted">:</span><span id="prompt-cwd" class="text-termCyan">~</span><span class="text-termCyan">$</span>
+      <div id="prompt-prefix" class="shrink-0 mr-2 select-none">
+        <span class="text-term-cyan">guest</span><span class="text-term-muted">@</span><span class="text-term-green">kbdevops.github.io</span><span class="text-term-muted">:</span><span id="prompt-cwd" class="text-term-cyan">~</span><span class="text-term-muted">$</span>
       </div>
 
       <!-- Visual mirror of input + blinking block cursor -->
       <div class="relative flex-1 flex items-center min-w-[140px]">
-        <span id="input-mirror" class="whitespace-pre-wrap break-all text-termText"></span><span class="cursor-block" aria-hidden="true"></span>
-        <!-- Hidden actual input field capturing keyboard events seamlessly -->
+        <span id="input-mirror" class="whitespace-pre-wrap break-all text-term-text"></span><span class="cursor-block" aria-hidden="true"></span>
+        <!-- Hidden input capturing keyboard typing, arrows, Tab, and Ctrl shortcuts -->
         <input
           id="terminal-input"
           type="text"
@@ -117,37 +169,164 @@
     </div>
 
     <!-- Quick-tap command bar for mobile / touch convenience -->
-    <div class="mt-8 pt-4 border-t border-termBorder/40 flex flex-wrap items-center gap-2 text-xs">
-      <span class="text-termMuted mr-1">Try:</span>
-      <button type="button" data-cmd="help" class="quick-cmd px-2.5 py-1.5 rounded-md bg-termSurface hover:bg-termBorder text-termCyan border border-termBorder/80 transition-colors cursor-pointer">help</button>
-      <button type="button" data-cmd="ls -lah" class="quick-cmd px-2.5 py-1.5 rounded-md bg-termSurface hover:bg-termBorder text-termGreen border border-termBorder/80 transition-colors cursor-pointer">ls -lah</button>
-      <button type="button" data-cmd="neofetch" class="quick-cmd px-2.5 py-1.5 rounded-md bg-termSurface hover:bg-termBorder text-termPurple border border-termBorder/80 transition-colors cursor-pointer">neofetch</button>
-      <button type="button" data-cmd="cat about.md" class="quick-cmd px-2.5 py-1.5 rounded-md bg-termSurface hover:bg-termBorder text-termText border border-termBorder/80 transition-colors cursor-pointer">cat about.md</button>
-      <button type="button" data-cmd="tree" class="quick-cmd px-2.5 py-1.5 rounded-md bg-termSurface hover:bg-termBorder text-termText border border-termBorder/80 transition-colors cursor-pointer">tree</button>
-      <button type="button" data-cmd="kubectl get pods" class="quick-cmd px-2.5 py-1.5 rounded-md bg-termSurface hover:bg-termBorder text-termAmber border border-termBorder/80 transition-colors cursor-pointer">kubectl get pods</button>
-      <button type="button" data-cmd="clear" class="quick-cmd px-2.5 py-1.5 rounded-md bg-termSurface hover:bg-termBorder text-termMuted border border-termBorder/80 transition-colors cursor-pointer">clear</button>
+    <div class="mt-8 pt-4 border-t border-term-border/50 flex flex-wrap items-center gap-2 text-xs">
+      <span class="text-term-muted mr-1">Quick run:</span>
+      <button type="button" data-cmd="help" class="quick-cmd px-2.5 py-1.5 rounded-md bg-term-surface hover:opacity-90 text-term-cyan border border-term-border transition-opacity cursor-pointer">help</button>
+      <button type="button" data-cmd="summary" class="quick-cmd px-2.5 py-1.5 rounded-md bg-term-surface hover:opacity-90 text-term-green border border-term-border transition-opacity cursor-pointer">summary</button>
+      <button type="button" data-cmd="experience" class="quick-cmd px-2.5 py-1.5 rounded-md bg-term-surface hover:opacity-90 text-term-text border border-term-border transition-opacity cursor-pointer">experience</button>
+      <button type="button" data-cmd="certs" class="quick-cmd px-2.5 py-1.5 rounded-md bg-term-surface hover:opacity-90 text-term-amber border border-term-border transition-opacity cursor-pointer">certs</button>
+      <button type="button" data-cmd="pwd" class="quick-cmd px-2.5 py-1.5 rounded-md bg-term-surface hover:opacity-90 text-term-text border border-term-border transition-opacity cursor-pointer">pwd</button>
+      <button type="button" data-cmd="ls" class="quick-cmd px-2.5 py-1.5 rounded-md bg-term-surface hover:opacity-90 text-term-text border border-term-border transition-opacity cursor-pointer">ls</button>
+      <button type="button" data-cmd="whoami" class="quick-cmd px-2.5 py-1.5 rounded-md bg-term-surface hover:opacity-90 text-term-cyan border border-term-border transition-opacity cursor-pointer">whoami</button>
+      <button type="button" data-cmd="uptime" class="quick-cmd px-2.5 py-1.5 rounded-md bg-term-surface hover:opacity-90 text-term-green border border-term-border transition-opacity cursor-pointer">uptime</button>
+      <button type="button" data-cmd="fortune" class="quick-cmd px-2.5 py-1.5 rounded-md bg-term-surface hover:opacity-90 text-term-amber border border-term-border transition-opacity cursor-pointer">fortune</button>
+      <button type="button" data-cmd="cowsay" class="quick-cmd px-2.5 py-1.5 rounded-md bg-term-surface hover:opacity-90 text-term-purple border border-term-border transition-opacity cursor-pointer">cowsay</button>
+      <button type="button" data-cmd="matrix" class="quick-cmd px-2.5 py-1.5 rounded-md bg-term-surface hover:opacity-90 text-term-green border border-term-border transition-opacity cursor-pointer">matrix</button>
     </div>
   </main>
 
   <script>
     /**
-     * Interactive POSIX Shell & Virtual Filesystem Engine
-     * Simulates an authentic Alpine Linux bash environment for kbdevops.github.io
+     * Interactive CLI Portfolio & Virtual POSIX Filesystem Engine
+     * Provides realistic Unix directory navigation, file inspection, piping,
+     * autocomplete, themes, CRT mode, and SRE/DevOps interactive commands.
      */
     (function () {
       const outputEl = document.getElementById('terminal-output');
       const inputEl = document.getElementById('terminal-input');
       const mirrorEl = document.getElementById('input-mirror');
-      const promptCwdEl = document.getElementById('prompt-cwd');
       const containerEl = document.getElementById('terminal-container');
-      const toastEl = document.getElementById('status-toast');
+      const promptCwdEl = document.getElementById('prompt-cwd');
+      const matrixOverlay = document.getElementById('matrix-overlay');
+      const matrixCanvas = document.getElementById('matrix-canvas');
+
+      const HOST = 'kbdevops.github.io';
+      const USER = 'guest';
 
       // Shell state
-      const HOME_DIR = '/home/guest';
-      let currentDir = HOME_DIR;
+      let currentDir = '/home/guest';
       const commandHistory = [];
       let historyIndex = -1;
-      const sessionStart = Date.now();
+      let matrixAnimId = null;
+
+      // Color themes persisted in localStorage
+      const THEMES = {
+        github: {
+          '--term-bg': '#161b22',
+          '--term-surface': '#1c222b',
+          '--term-border': '#2d3542',
+          '--term-text': '#c9d1d9',
+          '--term-muted': '#8b949e',
+          '--term-green': '#7ee787',
+          '--term-cyan': '#79c0ff',
+          '--term-amber': '#e3b341',
+          '--term-purple': '#d2a8ff',
+          '--term-red': '#ff7b72',
+          '--term-selection-bg': 'rgba(121, 192, 255, 0.2)',
+          '--term-selection-text': '#79c0ff'
+        },
+        dracula: {
+          '--term-bg': '#282a36',
+          '--term-surface': '#343746',
+          '--term-border': '#44475a',
+          '--term-text': '#f8f8f2',
+          '--term-muted': '#9ea8c7',
+          '--term-green': '#50fa7b',
+          '--term-cyan': '#8be9fd',
+          '--term-amber': '#f1fa8c',
+          '--term-purple': '#bd93f9',
+          '--term-red': '#ff5555',
+          '--term-selection-bg': 'rgba(189, 147, 249, 0.25)',
+          '--term-selection-text': '#f8f8f2'
+        },
+        gruvbox: {
+          '--term-bg': '#1d2021',
+          '--term-surface': '#282828',
+          '--term-border': '#3c3836',
+          '--term-text': '#ebdbb2',
+          '--term-muted': '#a89984',
+          '--term-green': '#b8bb26',
+          '--term-cyan': '#83a598',
+          '--term-amber': '#fabd2f',
+          '--term-purple': '#d3869b',
+          '--term-red': '#fb4934',
+          '--term-selection-bg': 'rgba(250, 189, 47, 0.22)',
+          '--term-selection-text': '#fabd2f'
+        },
+        monokai: {
+          '--term-bg': '#272822',
+          '--term-surface': '#32332c',
+          '--term-border': '#49483e',
+          '--term-text': '#f8f8f2',
+          '--term-muted': '#959077',
+          '--term-green': '#a6e22e',
+          '--term-cyan': '#66d9ef',
+          '--term-amber': '#e6db74',
+          '--term-purple': '#ae81ff',
+          '--term-red': '#f92672',
+          '--term-selection-bg': 'rgba(102, 217, 239, 0.22)',
+          '--term-selection-text': '#66d9ef'
+        },
+        catppuccin: {
+          '--term-bg': '#1e1e2e',
+          '--term-surface': '#252538',
+          '--term-border': '#3b3b54',
+          '--term-text': '#cdd6f4',
+          '--term-muted': '#9399b2',
+          '--term-green': '#a6e3a1',
+          '--term-cyan': '#89dceb',
+          '--term-amber': '#f9e2af',
+          '--term-purple': '#cba6f7',
+          '--term-red': '#f38ba8',
+          '--term-selection-bg': 'rgba(203, 166, 247, 0.22)',
+          '--term-selection-text': '#cba6f7'
+        },
+        matrix: {
+          '--term-bg': '#0b0f0c',
+          '--term-surface': '#111813',
+          '--term-border': '#1e3324',
+          '--term-text': '#b7f7c2',
+          '--term-muted': '#5d8a66',
+          '--term-green': '#00ff66',
+          '--term-cyan': '#4ade80',
+          '--term-amber': '#a3e635',
+          '--term-purple': '#34d399',
+          '--term-red': '#f87171',
+          '--term-selection-bg': 'rgba(0, 255, 102, 0.2)',
+          '--term-selection-text': '#00ff66'
+        }
+      };
+
+      function applyTheme(themeName) {
+        const key = (themeName || '').toLowerCase();
+        const palette = THEMES[key];
+        if (!palette) return false;
+        Object.entries(palette).forEach(([prop, val]) => {
+          document.documentElement.style.setProperty(prop, val);
+        });
+        try {
+          localStorage.setItem('kb_term_theme', key);
+        } catch (_) {}
+        return true;
+      }
+
+      function applyCrt(enabled) {
+        if (enabled) {
+          document.body.classList.add('crt-enabled');
+        } else {
+          document.body.classList.remove('crt-enabled');
+        }
+        try {
+          localStorage.setItem('kb_term_crt', enabled ? '1' : '0');
+        } catch (_) {}
+      }
+
+      // Restore saved theme & CRT state on load
+      try {
+        const savedTheme = localStorage.getItem('kb_term_theme');
+        if (savedTheme && THEMES[savedTheme]) applyTheme(savedTheme);
+        if (localStorage.getItem('kb_term_crt') === '1') applyCrt(true);
+      } catch (_) {}
 
       // ASCII Art Banner
       const ASCII_BANNER = `
@@ -161,144 +340,307 @@
   888    Y88b  "Y88888 888  888 "Y888888888
 `.replace(/^\n/, '');
 
-      // In-memory POSIX Virtual Filesystem
+      // Virtual POSIX Filesystem grounded in Kunal Bangia's resume
       const VFS = {
-        '/': { type: 'dir', perms: 'drwxr-xr-x', owner: 'root', group: 'root', mtime: 'Dec 01 09:00', children: ['home', 'etc', 'var'] },
-        '/etc': { type: 'dir', perms: 'drwxr-xr-x', owner: 'root', group: 'root', mtime: 'Dec 01 09:00', children: ['os-release', 'hostname'] },
-        '/etc/os-release': {
-          type: 'file', perms: '-rw-r--r--', owner: 'root', group: 'root', mtime: 'Dec 01 09:00',
-          content: `NAME="Alpine Linux"\nID=alpine\nVERSION_ID=3.20.3\nPRETTY_NAME="Alpine Linux v3.20 (kbdevops edge)"\nHOME_URL="https://kbdevops.github.io/"`
-        },
-        '/etc/hostname': {
-          type: 'file', perms: '-rw-r--r--', owner: 'root', group: 'root', mtime: 'Dec 01 09:00',
-          content: `kbdevops.github.io`
-        },
-        '/var': { type: 'dir', perms: 'drwxr-xr-x', owner: 'root', group: 'root', mtime: 'Dec 01 09:00', children: ['log'] },
-        '/var/log': { type: 'dir', perms: 'drwxr-xr-x', owner: 'root', group: 'root', mtime: 'Dec 12 19:45', children: ['deploy.log'] },
-        '/var/log/deploy.log': {
-          type: 'file', perms: '-rw-r--r--', owner: 'root', group: 'root', mtime: 'Dec 12 19:45',
-          content: `[2026-12-12T08:45:10Z] INFO  github-pages: build triggered on main\n[2026-12-12T08:45:14Z] INFO  cdn-edge: deployed index.html to kbdevops.github.io\n[2026-12-12T08:45:15Z] OK    healthcheck: 200 OK (TLS 1.3)`
-        },
-        '/home': { type: 'dir', perms: 'drwxr-xr-x', owner: 'root', group: 'root', mtime: 'Dec 01 09:00', children: ['guest'] },
-        '/home/guest': {
-          type: 'dir',
-          perms: 'drwxr-xr-x',
-          owner: 'kunal',
-          group: 'platform',
-          mtime: 'Dec 12 19:56',
-          children: ['.zshrc', '.aws', 'about.md', 'experience.log', 'stack.yaml', 'projects', 'links.json']
-        },
+        '/': { type: 'dir', perms: 'drwxr-xr-x', owner: 'root', group: 'root', mtime: 'Dec 12 00:00', size: '4.0K' },
+        '/home': { type: 'dir', perms: 'drwxr-xr-x', owner: 'root', group: 'root', mtime: 'Dec 12 00:00', size: '4.0K' },
+        '/home/guest': { type: 'dir', perms: 'drwxr-xr-x', owner: 'kunal', group: 'platform', mtime: 'Dec 12 20:10', size: '4.0K' },
         '/home/guest/.zshrc': {
           type: 'file',
           perms: '-rw-r--r--',
           owner: 'kunal',
           group: 'platform',
-          mtime: 'Dec 10 14:22',
-          content: `# ~/.zshrc - kbdevops shell configuration\nexport EDITOR="nvim"\nexport KUBECONFIG="$HOME/.kube/config"\nexport AWS_DEFAULT_REGION="ap-southeast-2"\n\nalias k="kubectl"\nalias tf="terraform"\nalias ll="ls -lah"\nalias gs="git status"\n\n# Prompt theme: pure-minimal\nPROMPT='%F{cyan}%n%f@%F{green}%m%f:%F{cyan}%~%f$ '`
+          mtime: 'Dec 12 08:15',
+          size: '612B',
+          content: `# ~/.zshrc — Kunal Bangia's shell aliases & environment
+export EDITOR="vim"
+export AWS_REGION="ap-southeast-2"
+export KUBECONFIG="~/.kube/sep-eks-prod.config"
+
+alias k="kubectl"
+alias tf="terraform"
+alias g="git"
+alias ll="ls -lah"
+alias dps="docker ps"
+alias sep-status="kubectl get pods -n sep-control-plane"`
         },
-        '/home/guest/.aws': {
-          type: 'dir',
-          perms: 'drwx------',
-          owner: 'kunal',
-          group: 'platform',
-          mtime: 'Dec 08 11:15',
-          children: ['config']
-        },
+        '/home/guest/.aws': { type: 'dir', perms: 'drwx------', owner: 'kunal', group: 'platform', mtime: 'Dec 11 22:04', size: '4.0K' },
         '/home/guest/.aws/config': {
           type: 'file',
           perms: '-rw-------',
           owner: 'kunal',
           group: 'platform',
-          mtime: 'Dec 08 11:15',
-          content: `[default]\nregion = ap-southeast-2\noutput = json\n\n[profile landing-zone-admin]\nsso_start_url = https://kbdevops.awsapps.com/start\nsso_region = ap-southeast-2\nrole_name = PlatformAdmin`
+          mtime: 'Dec 11 22:04',
+          size: '428B',
+          content: `[default]
+region = ap-southeast-2
+output = json
+
+[profile sep-platform-prod]
+region = ap-southeast-2
+role_arn = arn:aws:iam::111122223333:role/SepPlatformAdminRole
+source_profile = default
+
+[profile landing-zone-lifecycle]
+region = ap-southeast-2
+role_arn = arn:aws:iam::444455556666:role/LandingZoneAutomationRole
+source_profile = default`
         },
         '/home/guest/about.md': {
           type: 'file',
           perms: '-rw-r--r--',
           owner: 'kunal',
           group: 'platform',
-          mtime: 'Dec 12 19:47',
-          content: `# Kunal Bangia — Staff Systems & Platform Engineer\nLocation: Melbourne, Victoria, Australia\n\nPlatform and cloud infrastructure engineer focused on designing resilient,\nself-service developer platforms, automated AWS landing zones, and Kubernetes\norchestration at enterprise scale.\n\nCore focus areas:\n- Enterprise AWS Account Vending & Landing Zones (Terraform Enterprise + Temporal Cloud)\n- Kubernetes Platform Engineering & GitOps (EKS, k3s, ArgoCD, Kargo)\n- Distributed Systems & Tooling in Go and Python\n- Self-hosted Homelab Infrastructure & Local AI Systems`
+          mtime: 'Dec 12 18:00',
+          size: '1.3K',
+          content: `# Kunal Bangia
+Staff Systems Engineer | AWS Platforms, Kubernetes, IDP & GitOps
+Location: Prahran VIC 3181, Australia (Australian Citizen)
+Contact:  +61 450 418 918 | kunalbangia@live.com | linkedin.com/in/kbangia
+
+Summary:
+Staff Systems Engineer at Commonwealth Bank of Australia with ~9 years of
+building and running mission-critical AWS infrastructure across banking,
+consulting and the public sector. Helped take the Standard
+Engineering Platform (SEP), CBA's multi-tenant Internal Developer Platform (IDP)
+on AWS EKS, from architecture to its first production tenant.
+Led squads of up to 10 engineers, with deep hands-on specialisation in
+Kubernetes, GitOps, Terraform and AWS landing zones at enterprise scale.`
         },
         '/home/guest/experience.log': {
           type: 'file',
           perms: '-rw-r--r--',
           owner: 'kunal',
           group: 'platform',
-          mtime: 'Dec 12 19:47',
-          content: `[CURRENT]  Staff Systems & Platform Engineer @ Commonwealth Bank of Australia\n           -> Architecting enterprise AWS account provisioning workflows,\n              Terraform Enterprise modules, and durable Temporal Cloud orchestration in Go.\n\n[PREVIOUS] Senior Cloud Engineer @ Rackspace Technology\n           -> Delivered multi-account AWS cloud architecture, automated CI/CD pipelines,\n              and production reliability engineering for enterprise workloads.\n\n[PREVIOUS] Senior CloudOps Engineer @ AC3\n           -> Managed high-availability cloud operations, IaC migrations, security\n              compliance, and incident automation across government & commercial clients.\n\n[PREVIOUS] Cloud Engineer @ Cloudten Industries\n           -> Built cloud-native deployments, automated environment provisioning,\n              and AWS observability stacks.`
+          mtime: 'Dec 12 18:10',
+          size: '4.2K',
+          content: `[JAN 2024 – PRESENT]  Staff Systems Engineer – AWS Platforms @ Commonwealth Bank of Australia (Melbourne)
+  * Staff Engineer, Standard Engineering Platform (SEP):
+    - Built SEP, a multi-tenant Internal Developer Platform (IDP) on AWS EKS giving
+      engineering teams one paved road from code to production.
+    - Designed platform architecture: GitOps with Argo CD (Akuity), Terraform
+      and Helm, with separate control-plane and data-plane AWS accounts.
+    - Productised self-service tenant onboarding and led workload migration to
+      containers and GitOps; onboarded the first production tenant.
+    - Built security in by default: signed images, GitHub OIDC federation
+      and Vault-managed secrets.
+    - Run Kubernetes on AWS EKS: cluster upgrades, operational runbooks, Helm
+      packaging and Argo CD delivery across control-plane and data-plane accounts.
+    - Own roadmap and architecture decisions.
+  * Squad Lead, AWS DevOps & Landing Zone Lifecycle (10 engineers):
+    - Migrated 2,000 repositories from on-premises source control to GitHub
+      (cloud) with zero downtime.
+    - Built a GitOps solution to migrate 200+ customer CI/CD stacks, with
+      automated Wiz code scanning built in.
+    - Modernised AWS Step Functions and Lambda orchestration onto a
+      containerised Temporal platform, provisioned with Terraform.
+    - Rebuilt the landing zone decommissioning process on serverless services.
+    - Supported L3 engineers on provisioning, AMI management, networking and
+      identity issues.
+  * Squad Lead, AWS Backup (6 engineers):
+    - Delivered a serverless data backup solution on Commvault REST APIs and
+      AWS-native services, strengthening financial services data compliance.
+    - Introduced automated testing and CI/CD pipelines to streamline delivery.
+
+[MAR 2021 – JAN 2024]  Senior Cloud Engineer – embedded SRE, CBA Public Cloud squad @ Rackspace Technology (Sydney)
+  * AWS Premier Consulting Partner (1,300+ AWS certs); Global Racker of the Year 2021.
+  * Built an event-driven AWS landing zone decommissioning service (Lambda,
+    Step Functions, DynamoDB, S3) orchestrating aws-nuke, cutting
+    decommissioning and troubleshooting time by 90%.
+  * Rolled out AWS Instance Scheduler across all CBA AWS environments via
+    AWS-native CI/CD, reducing compute costs by 60%.
+  * Built peering and inspection VPCs with AWS Network Firewall, plus a CI/CD
+    pipeline automating rule group deployments.
+  * Maintained and uplifted bespoke landing zone provisioning platform (Lambda,
+    Ansible, StackSets, Step Functions) and large-scale networking (Transit
+    Gateway, private hosted zones, DNS and proxy).
+
+[JUN 2019 – MAR 2021]  CloudOps Engineer (promoted from CloudOps Associate) @ AC3 (Sydney)
+  * First AWS Premier Partner in ANZ (700+ enterprises, 50%+ NSW Government).
+  * Delivered customer infrastructure changes through peer review and formal
+    change control.
+  * Served on 24x7 primary/secondary on-call roster for critical production
+    incidents and stakeholder reporting.
+  * Ran cloud cost and operations audits and delivered optimisation recommendations.
+  * Implemented APM, automated alerting and dashboards for newly onboarded
+    customers.
+
+[MAR 2018 – JUN 2019]  Cloud Engineer @ CloudTen (Sydney)
+  * AWS Advanced Consulting and Public Sector Partner (ASX-listed parent).
+  * Reduced licence costs by automating patching with Jenkins, Python and S3.
+  * Automated agent deployment and server onboarding with Ansible.
+  * Built CI/CD pipelines with AWS CodePipeline, CodeBuild, CodeDeploy,
+    Bash and PowerShell.
+  * Deployed containerised IAM applications on Kubernetes (kops) and
+    automated service/incident management dashboards.`
         },
         '/home/guest/stack.yaml': {
           type: 'file',
           perms: '-rw-r--r--',
           owner: 'kunal',
           group: 'platform',
-          mtime: 'Dec 12 19:47',
-          content: `cloud_and_infrastructure:\n  - AWS (Landing Zones, IAM, Organizations, EKS, ECS Fargate)\n  - Kubernetes & k3s (Alpine Linux clusters)\n  - Terraform Enterprise (TFE)\n  - GitOps (ArgoCD, Kargo)\n  - Docker & Container Security\n\nlanguages_and_automation:\n  - Go (Golang)\n  - Python & Flask\n  - Bash / POSIX Shell\n  - Temporal Cloud (Durable Workflows)\n  - GitHub Actions CI/CD\n\nsecurity_and_observability:\n  - Wiz Cloud Security\n  - SonarQube\n  - Prometheus & Alertmanager\n  - Grafana & Grafana Loki`
+          mtime: 'Dec 12 18:15',
+          size: '1.1K',
+          content: `platform_and_containers:
+  - AWS EKS
+  - Kubernetes
+  - Helm
+  - Argo CD (Akuity)
+  - GitOps
+  - Istio
+  - Karpenter
+  - Docker
+
+infrastructure_as_code:
+  - Terraform
+  - CloudFormation & StackSets
+  - Ansible
+
+aws_services:
+  - Landing Zones & Multi-Account Design
+  - IAM, VPC, Transit Gateway, Route 53, Network Firewall
+  - Lambda, Step Functions, DynamoDB, S3, EC2, RDS, CloudWatch
+
+security:
+  - HashiCorp Vault
+  - GitHub OIDC Federation
+  - Signed Container Images
+  - Wiz
+
+cicd_and_orchestration:
+  - GitHub Actions
+  - Jenkins
+  - AWS CodePipeline
+  - Temporal
+
+languages:
+  - Python
+  - Go
+  - Bash
+  - PowerShell
+
+observability_and_itsm:
+  - Splunk
+  - Dynatrace
+  - New Relic
+  - PagerDuty
+  - ServiceNow (Change, Incident & Problem Management)`
+        },
+        '/home/guest/certs.txt': {
+          type: 'file',
+          perms: '-rw-r--r--',
+          owner: 'kunal',
+          group: 'platform',
+          mtime: 'Dec 12 18:20',
+          size: '540B',
+          content: `CERTIFICATIONS
+================================================================================
+AWS:
+  [x] AWS Certified DevOps Engineer – Professional
+  [x] AWS Certified Security – Specialty
+  [x] AWS Certified Developer – Associate
+
+Kubernetes:
+  [x] Certified Kubernetes Administrator (CKA)
+
+HashiCorp:
+  [x] HashiCorp Certified: Terraform Associate
+
+Red Hat:
+  [x] Red Hat Certified System Administrator (RHCSA)
+  [x] Red Hat Certified Engineer (RHCE)`
+        },
+        '/home/guest/education.md': {
+          type: 'file',
+          perms: '-rw-r--r--',
+          owner: 'kunal',
+          group: 'platform',
+          mtime: 'Dec 12 18:22',
+          size: '480B',
+          content: `# Education
+
+* Master of Information Technology (Networking and Software) | 2013 – 2016
+  Deakin University, Melbourne
+  - Inducted into the Golden Key International Honour Society for high
+    distinction results.
+  - Selected on merit for the final-year major thesis program.
+
+* Professional Year in ICT | 2016 – 2017
+  Monash Professional Pathways, Melbourne`
         },
         '/home/guest/links.json': {
           type: 'file',
           perms: '-rw-r--r--',
           owner: 'kunal',
           group: 'platform',
-          mtime: 'Dec 12 19:47',
-          content: `{\n  "name": "Kunal Bangia",\n  "handle": "kbdevops",\n  "github": "https://github.com/kbdevops",\n  "linkedin": "https://www.linkedin.com/in/kunalbangia",\n  "email": "hello@kbdevops.github.io",\n  "website": "https://kbdevops.github.io"\n}`
+          mtime: 'Dec 12 18:25',
+          size: '310B',
+          content: `{
+  "name": "Kunal Bangia",
+  "location": "Prahran VIC 3181, Australia",
+  "phone": "+61 450 418 918",
+  "email": "kunalbangia@live.com",
+  "linkedin": "https://linkedin.com/in/kbangia",
+  "github": "https://github.com/kbdevops",
+  "website": "https://kbdevops.github.io"
+}`
         },
-        '/home/guest/projects': {
-          type: 'dir',
-          perms: 'drwxr-xr-x',
-          owner: 'kunal',
-          group: 'platform',
-          mtime: 'Dec 12 19:50',
-          children: ['worthly.md', 'aws-landing-zone.md', 'homelab-gitops.md']
-        },
-        '/home/guest/projects/worthly.md': {
+        '/home/guest/projects': { type: 'dir', perms: 'drwxr-xr-x', owner: 'kunal', group: 'platform', mtime: 'Dec 12 18:30', size: '4.0K' },
+        '/home/guest/projects/sep-platform.md': {
           type: 'file',
           perms: '-rw-r--r--',
           owner: 'kunal',
           group: 'platform',
-          mtime: 'Dec 12 19:50',
-          content: `# Worthly — Multi-Currency Portfolio & CGT Tracker\nStack: Python · Flask · SQLite · React · k3s\n\nSelf-hosted personal wealth, multi-currency holdings, and Australian\nCapital Gains Tax (CGT) lot-matching tracker running on a local k3s cluster.\nFeatures automated FX conversion, cost-base tracking, and tax-year reporting.`
+          mtime: 'Dec 12 18:30',
+          size: '690B',
+          content: `# Standard Engineering Platform (SEP)
+Multi-tenant internal developer platform on AWS EKS at Commonwealth Bank.
+- Separated control-plane and data-plane AWS accounts.
+- GitOps delivery powered by Argo CD (Akuity), Terraform, and Helm.
+- Self-service tenant onboarding from architecture to first production tenant.
+- Built-in security: signed container images, GitHub OIDC, and Vault secrets.`
         },
-        '/home/guest/projects/aws-landing-zone.md': {
+        '/home/guest/projects/landing-zone-automation.md': {
           type: 'file',
           perms: '-rw-r--r--',
           owner: 'kunal',
           group: 'platform',
-          mtime: 'Dec 12 19:50',
-          content: `# Enterprise AWS Landing Zone Provisioning\nStack: Temporal Cloud · Terraform Enterprise · Go · AWS Organizations\n\nFault-tolerant, durable workflow orchestration automating end-to-end AWS\naccount vending, baseline guardrails, transit networking, IAM federation,\nand Terraform Enterprise workspace lifecycles.`
+          mtime: 'Dec 12 18:32',
+          size: '760B',
+          content: `# Landing Zone Lifecycle & Decommissioning Automation
+- Event-driven AWS landing zone decommissioning using Lambda, Step Functions,
+  DynamoDB, and S3 orchestrating aws-nuke (90% faster decommissioning & triage).
+- Containerised Temporal orchestration provisioned with Terraform replacing
+  legacy Step Functions and Lambda flows.
+- Zero-downtime migration of 2,000 repositories from on-prem SCM to GitHub
+  cloud and GitOps migration of 200+ customer CI/CD stacks with Wiz scanning.
+- Fleet-wide AWS Instance Scheduler rollout cutting compute costs by 60%.`
         },
-        '/home/guest/projects/homelab-gitops.md': {
+        '/home/guest/projects/aws-backup-commvault.md': {
           type: 'file',
           perms: '-rw-r--r--',
           owner: 'kunal',
           group: 'platform',
-          mtime: 'Dec 12 19:50',
-          content: `# Homelab GitOps Cluster\nStack: Alpine Linux · k3s · ArgoCD · Kargo · Prometheus · Grafana · Loki\n\nLightweight Alpine Linux Kubernetes nodes managed declaratively via ArgoCD\nand Kargo environment promotion pipelines, hosting Home Assistant, full\nobservability stacks, and internal developer utilities.`
+          mtime: 'Dec 12 18:35',
+          size: '460B',
+          content: `# Serverless AWS Data Backup
+- Built a serverless data backup solution integrating Commvault REST APIs
+  with AWS-native services to strengthen financial services compliance.
+- Added automated testing and CI/CD pipelines for reliable squad releases.`
         }
       };
 
-      // Helper: Format prompt display path (/home/guest -> ~)
-      function formatPromptPath(absPath) {
-        if (absPath === HOME_DIR) return '~';
-        if (absPath.startsWith(HOME_DIR + '/')) {
-          return '~' + absPath.slice(HOME_DIR.length);
-        }
-        return absPath;
-      }
-
-      // Helper: Resolve relative or ~ path to canonical absolute path
-      function resolvePath(inputPath, baseDir = currentDir) {
-        if (!inputPath || inputPath === '.') return baseDir;
-        let target = inputPath.trim();
-        if (target === '~') return HOME_DIR;
-        if (target.startsWith('~/')) {
-          target = HOME_DIR + target.slice(1);
-        } else if (!target.startsWith('/')) {
-          target = (baseDir === '/' ? '' : baseDir) + '/' + target;
+      // Normalize any path relative to currentDir or ~
+      function resolvePath(targetPath) {
+        if (!targetPath || targetPath === '~') return '/home/guest';
+        let raw = targetPath.trim();
+        if (raw.startsWith('~/')) {
+          raw = '/home/guest/' + raw.slice(2);
+        } else if (!raw.startsWith('/')) {
+          raw = (currentDir === '/' ? '' : currentDir) + '/' + raw;
         }
 
-        const parts = target.split('/').filter(Boolean);
+        const parts = raw.split('/').filter(Boolean);
         const stack = [];
         for (const part of parts) {
           if (part === '.') continue;
@@ -311,16 +653,37 @@
         return '/' + stack.join('/');
       }
 
-      // Helper: Format byte size in human-readable form (-h flag)
-      function formatSize(bytes, human) {
-        if (!human) return String(bytes).padStart(5, ' ');
-        if (bytes < 1024) return `${bytes}B`.padStart(5, ' ');
-        return `${(bytes / 1024).toFixed(1)}K`.padStart(5, ' ');
+      // Convert /home/guest/... into ~/... for display
+      function formatDisplayPath(absPath) {
+        if (absPath === '/home/guest') return '~';
+        if (absPath.startsWith('/home/guest/')) return '~/' + absPath.slice('/home/guest/'.length);
+        return absPath;
       }
 
-      // Helper: Escape HTML safely
+      function updatePromptCwd() {
+        promptCwdEl.textContent = formatDisplayPath(currentDir);
+      }
+
+      // Direct children (basename + full path + node) for a directory path
+      function getChildren(dirPath, includeHidden = false) {
+        const prefix = dirPath === '/' ? '/' : dirPath + '/';
+        const entries = [];
+        for (const [fullPath, node] of Object.entries(VFS)) {
+          if (fullPath === dirPath || !fullPath.startsWith(prefix)) continue;
+          const rest = fullPath.slice(prefix.length);
+          if (!rest || rest.includes('/')) continue;
+          if (!includeHidden && rest.startsWith('.')) continue;
+          entries.push({ name: rest, path: fullPath, node });
+        }
+        return entries.sort((a, b) => {
+          if (a.node.type !== b.node.type) return a.node.type === 'dir' ? -1 : 1;
+          return a.name.localeCompare(b.name);
+        });
+      }
+
+      // Escape HTML for safe output rendering
       function escapeHTML(str) {
-        return str
+        return String(str)
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
@@ -328,762 +691,818 @@
           .replace(/'/g, '&#039;');
       }
 
-      // Utility: Show non-blocking toast notification
-      function showToast(message) {
-        toastEl.textContent = message;
-        toastEl.classList.remove('hidden');
-        clearTimeout(showToast._timer);
-        showToast._timer = setTimeout(() => {
-          toastEl.classList.add('hidden');
-        }, 2200);
+      function stripHTML(html) {
+        const div = document.createElement('div');
+        div.innerHTML = html;
+        return div.textContent || div.innerText || '';
       }
 
-      // Copy text helper using execCommand fallback
-      window.copyToClipboard = function (text, label) {
+      function showToast(msg) {
+        const toast = document.createElement('div');
+        toast.className = 'fixed bottom-5 right-5 z-50 px-3.5 py-2 rounded-md bg-term-surface border border-term-border text-xs text-term-green shadow-lg';
+        toast.textContent = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2200);
+      }
+
+      window.copyHandle = function (val, label) {
         try {
-          const tempInput = document.createElement('textarea');
-          tempInput.value = text;
-          tempInput.style.position = 'fixed';
-          tempInput.style.opacity = '0';
-          document.body.appendChild(tempInput);
-          tempInput.select();
+          const ta = document.createElement('textarea');
+          ta.value = val;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
           document.execCommand('copy');
-          document.body.removeChild(tempInput);
-          showToast(`Copied ${label || text}`);
-        } catch (err) {
-          showToast('Unable to copy automatically');
+          document.body.removeChild(ta);
+          showToast(`Copied ${label || val}`);
+        } catch (_) {
+          showToast('Copy unavailable');
         }
       };
 
-      // Pretty-format file contents when viewed with `cat`
-      function renderFormattedFile(path, rawText) {
-        const escaped = escapeHTML(rawText);
-        if (path.endsWith('.md')) {
-          const styled = escaped
-            .replace(/^(# .+)$/gm, '<span class="text-termGreen font-bold">$1</span>')
-            .replace(/^(Stack:|Location:)(.+)$/gm, '<span class="text-termCyan font-semibold">$1</span><span class="text-termAmber">$2</span>')
-            .replace(/^(- .+)$/gm, '<span class="text-termText">$1</span>');
-          return `<pre class="whitespace-pre-wrap leading-relaxed text-termText">${styled}</pre>`;
-        }
-        if (path.endsWith('.yaml')) {
-          const styled = escaped
-            .replace(/^([a-z_]+:)$/gm, '<span class="text-termCyan font-semibold">$1</span>')
-            .replace(/^(\s+- )(.+)$/gm, '<span class="text-termMuted">$1</span><span class="text-termText">$2</span>');
-          return `<pre class="whitespace-pre-wrap leading-relaxed">${styled}</pre>`;
-        }
-        if (path.endsWith('.json')) {
-          const styled = escaped
-            .replace(/(&quot;[^&]+&quot;)(:)/g, '<span class="text-termCyan">$1</span>$2')
-            .replace(/(: )(&quot;https?:\/\/[^&]+&quot;)/g, '$1<span class="text-termGreen">$2</span>');
-          return `<pre class="whitespace-pre-wrap leading-relaxed">${styled}</pre>`;
-        }
-        if (path.endsWith('.log')) {
-          const styled = escaped
-            .replace(/\[CURRENT\]/g, '<span class="text-termGreen font-bold">[CURRENT]</span>')
-            .replace(/\[PREVIOUS\]/g, '<span class="text-termCyan font-semibold">[PREVIOUS]</span>')
-            .replace(/(@ .+)$/gm, '<span class="text-termAmber font-semibold">$1</span>');
-          return `<pre class="whitespace-pre-wrap leading-relaxed text-termText">${styled}</pre>`;
-        }
-        return `<pre class="whitespace-pre-wrap leading-relaxed text-termText">${escaped}</pre>`;
-      }
-
-      // Generate initial banner + welcome block
+      // Initial banner HTML
       function getBannerHTML() {
         return `
           <div class="space-y-4">
             <div class="select-none">
-              <span class="text-termCyan">guest</span><span class="text-termMuted">@</span><span class="text-termGreen">kbdevops.github.io</span><span class="text-termMuted">:</span><span class="text-termCyan">~$</span>
+              <span class="text-term-cyan">${USER}</span><span class="text-term-muted">@</span><span class="text-term-green">${HOST}</span><span class="text-term-muted">:</span><span class="text-term-cyan">~</span><span class="text-term-muted">$</span>
             </div>
-            <pre class="ascii-art text-termText font-bold overflow-x-auto py-1 text-[10px] sm:text-xs md:text-sm">${ASCII_BANNER}</pre>
-            <div class="space-y-1 text-termText">
-              <p>Welcome to <span class="text-termGreen font-semibold">kbdevops.github.io</span> — interactive POSIX shell (Alpine Linux v3.20).</p>
-              <p>Type <span class="text-termGreen font-semibold">'help'</span> for commands, <span class="text-termCyan font-semibold">'ls -lah'</span> to explore files, or <span class="text-termPurple font-semibold">'neofetch'</span> for system info.</p>
+            <pre class="ascii-art text-term-text font-bold overflow-x-auto py-1 text-[10px] sm:text-xs md:text-sm">${ASCII_BANNER}</pre>
+            <div class="space-y-1 text-term-text">
+              <p>Type <span class="text-term-green font-semibold">'help'</span> to see the list of available commands.</p>
+              <p>Type <span class="text-term-cyan font-semibold">'summary'</span> to display my summary.</p>
             </div>
           </div>
         `;
-      }
-
-      // Build ASCII tree recursively
-      function buildTreeLines(dirPath, prefix = '') {
-        const node = VFS[dirPath];
-        if (!node || node.type !== 'dir') return [];
-        const visibleChildren = node.children.filter((name) => !name.startsWith('.'));
-        const lines = [];
-        visibleChildren.forEach((child, idx) => {
-          const isLast = idx === visibleChildren.length - 1;
-          const connector = isLast ? '└── ' : '├── ';
-          const childPath = (dirPath === '/' ? '' : dirPath) + '/' + child;
-          const childNode = VFS[childPath];
-          const isDir = childNode && childNode.type === 'dir';
-          const label = isDir
-            ? `<span class="text-termCyan font-bold">${escapeHTML(child)}/</span>`
-            : `<span class="text-termText">${escapeHTML(child)}</span>`;
-          lines.push(`${prefix}${connector}${label}`);
-          if (isDir) {
-            const nextPrefix = prefix + (isLast ? '    ' : '│   ');
-            lines.push(...buildTreeLines(childPath, nextPrefix));
-          }
-        });
-        return lines;
       }
 
       // Command Registry
       const COMMANDS = {
         help: {
-          desc: 'Show categorized command reference',
+          description: 'Show available resume, filesystem & fun SRE commands',
           aliases: ['?'],
-          run: () => `
-            <div class="space-y-3 max-w-3xl">
-              <div>
-                <p class="text-termAmber font-semibold mb-1.5">Filesystem & POSIX Commands:</p>
-                <div class="grid grid-cols-1 sm:grid-cols-[170px_1fr] gap-y-1 gap-x-4 pl-2 border-l-2 border-termBorder text-xs sm:text-sm">
-                  <span class="text-termGreen font-semibold">ls [-lah] [path]</span><span class="text-termText">List directory contents with permissions & sizes</span>
-                  <span class="text-termGreen font-semibold">cd [dir]</span><span class="text-termText">Change working directory (<span class="text-termCyan">cd projects</span>, <span class="text-termCyan">cd ..</span>, <span class="text-termCyan">cd ~</span>)</span>
-                  <span class="text-termGreen font-semibold">pwd</span><span class="text-termText">Print current working directory</span>
-                  <span class="text-termGreen font-semibold">cat &lt;file&gt;</span><span class="text-termText">Read file contents (<span class="text-termCyan">cat about.md</span>, <span class="text-termCyan">cat stack.yaml</span>)</span>
-                  <span class="text-termGreen font-semibold">head / tail &lt;file&gt;</span><span class="text-termText">Print first or last lines of a file</span>
-                  <span class="text-termGreen font-semibold">tree [dir]</span><span class="text-termText">Display directory tree structure</span>
-                  <span class="text-termGreen font-semibold">find [pattern]</span><span class="text-termText">Search files across the virtual filesystem</span>
-                  <span class="text-termGreen font-semibold">grep &lt;term&gt; [file]</span><span class="text-termText">Search text in files or pipe output (<span class="text-termCyan">| grep AWS</span>)</span>
-                </div>
+          execute: () => `
+            <div class="space-y-3 max-w-4xl">
+              <p class="text-term-amber font-semibold">Portfolio & Resume Commands:</p>
+              <div class="grid grid-cols-1 sm:grid-cols-[175px_1fr] gap-y-1 gap-x-4 pl-2 border-l-2 border-term-border text-xs sm:text-sm">
+                <span class="text-term-green font-semibold">summary</span><span>Engineering bio & headline highlights <span class="text-term-muted">(about)</span></span>
+                <span class="text-term-green font-semibold">experience</span><span>Full career history across CBA, Rackspace, AC3 & CloudTen <span class="text-term-muted">(work)</span></span>
+                <span class="text-term-green font-semibold">stack</span><span>Cloud, Kubernetes, GitOps, IaC, security & tooling <span class="text-term-muted">(skills)</span></span>
+                <span class="text-term-green font-semibold">certs</span><span>AWS, CKA, HashiCorp Terraform & Red Hat certifications</span>
+                <span class="text-term-green font-semibold">education</span><span>Deakin Master of IT & Monash Professional Year</span>
+                <span class="text-term-green font-semibold">projects</span><span>SEP, landing zone automation & backup builds</span>
+                <span class="text-term-green font-semibold">links</span><span>Contact details, LinkedIn & GitHub <span class="text-term-muted">(contact)</span></span>
               </div>
 
-              <div>
-                <p class="text-termAmber font-semibold mb-1.5">Portfolio Shortcuts:</p>
-                <div class="grid grid-cols-1 sm:grid-cols-[170px_1fr] gap-y-1 gap-x-4 pl-2 border-l-2 border-termBorder text-xs sm:text-sm">
-                  <span class="text-termCyan font-semibold">summary / about</span><span class="text-termText">Render bio & engineering focus</span>
-                  <span class="text-termCyan font-semibold">experience / work</span><span class="text-termText">Display career timeline & roles</span>
-                  <span class="text-termCyan font-semibold">stack / skills</span><span class="text-termText">View cloud, infra, language & observability stack</span>
-                  <span class="text-termCyan font-semibold">projects</span><span class="text-termText">Browse featured builds & homelab architecture</span>
-                  <span class="text-termCyan font-semibold">links / contact</span><span class="text-termText">Clickable GitHub, LinkedIn & email</span>
-                </div>
+              <p class="text-term-cyan font-semibold pt-1">Virtual Filesystem & Shell Commands:</p>
+              <div class="grid grid-cols-1 sm:grid-cols-[175px_1fr] gap-y-1 gap-x-4 pl-2 border-l-2 border-term-border text-xs sm:text-sm">
+                <span class="text-term-cyan font-semibold">ls [dir]</span><span>List directory contents</span>
+                <span class="text-term-cyan font-semibold">cd [dir]</span><span>Change directory (supports <span class="text-term-text">..</span>, <span class="text-term-text">~</span>, <span class="text-term-text">projects</span>)</span>
+                <span class="text-term-cyan font-semibold">cat &lt;file&gt;</span><span>Read a file (e.g. <span class="text-term-text">cat about.md</span>, <span class="text-term-text">cat certs.txt</span>)</span>
+                <span class="text-term-cyan font-semibold">tree [dir]</span><span>Show directory tree</span>
+                <span class="text-term-cyan font-semibold">grep &lt;pattern&gt; [file]</span><span>Search text across resume files; also supports <span class="text-term-text">| grep</span></span>
+                <span class="text-term-cyan font-semibold">pwd / history / clear</span><span>Print working dir, command history, or clear (<span class="text-term-text">Ctrl+L</span>)</span>
               </div>
 
-              <div>
-                <p class="text-termAmber font-semibold mb-1.5">System & DevOps Tools:</p>
-                <div class="grid grid-cols-1 sm:grid-cols-[170px_1fr] gap-y-1 gap-x-4 pl-2 border-l-2 border-termBorder text-xs sm:text-sm">
-                  <span class="text-termPurple font-semibold">neofetch</span><span class="text-termText">Display system & engineer specs card</span>
-                  <span class="text-termPurple font-semibold">kubectl get pods</span><span class="text-termText">Inspect homelab k3s cluster pods, nodes & namespaces</span>
-                  <span class="text-termPurple font-semibold">docker ps</span><span class="text-termText">List running containers</span>
-                  <span class="text-termPurple font-semibold">git status / log</span><span class="text-termText">Inspect repository status and commit history</span>
-                  <span class="text-termPurple font-semibold">ps aux / uname -a</span><span class="text-termText">Process table, kernel info, <span class="text-termMuted">env, history, whoami, clear</span></span>
-                </div>
+              <p class="text-term-purple font-semibold pt-1">Fun & Interactive SRE / Appearance Commands:</p>
+              <div class="grid grid-cols-1 sm:grid-cols-[175px_1fr] gap-y-1 gap-x-4 pl-2 border-l-2 border-term-border text-xs sm:text-sm">
+                <span class="text-term-purple font-semibold">whoami / uptime</span><span>Current user and session uptime</span>
+                <span class="text-term-purple font-semibold">deploy [env]</span><span>Simulate a GitOps / Akuity Argo CD / EKS rollout</span>
+                <span class="text-term-purple font-semibold">oncall</span><span>Simulate a 03:14 AM PagerDuty alert triage</span>
+                <span class="text-term-purple font-semibold">matrix</span><span>Launch full-screen Matrix digital rain</span>
+                <span class="text-term-purple font-semibold">cowsay &lt;msg&gt;</span><span>Classic terminal cow speaking your message</span>
+                <span class="text-term-purple font-semibold">fortune / coffee</span><span>SRE wisdom or an espresso refill</span>
+                <span class="text-term-purple font-semibold">ping &lt;host&gt;</span><span>Check reachability to a host or cluster</span>
+                <span class="text-term-purple font-semibold">kubectl / docker / git</span><span>Simulated cluster, container & repo status</span>
+                <span class="text-term-purple font-semibold">theme [name]</span><span>Switch theme (<span class="text-term-text">github, dracula, gruvbox, monokai, catppuccin, matrix</span>)</span>
+                <span class="text-term-purple font-semibold">crt [on|off]</span><span>Toggle retro CRT scanlines</span>
               </div>
             </div>
           `
-        },
-
-        ls: {
-          desc: 'List directory contents',
-          aliases: ['ll', 'la'],
-          run: (args, rawCmd) => {
-            let showAll = rawCmd.startsWith('la') || rawCmd.startsWith('ll');
-            let longFormat = rawCmd.startsWith('ll');
-            let humanReadable = rawCmd.startsWith('ll');
-            let targetArg = null;
-
-            for (const arg of args) {
-              if (arg.startsWith('-')) {
-                if (arg.includes('a')) showAll = true;
-                if (arg.includes('l')) longFormat = true;
-                if (arg.includes('h')) humanReadable = true;
-              } else {
-                targetArg = arg;
-              }
-            }
-
-            const targetPath = resolvePath(targetArg || '.');
-            const node = VFS[targetPath];
-
-            if (!node) {
-              return `<span class="text-termRed">ls: cannot access '${escapeHTML(targetArg)}': No such file or directory</span>`;
-            }
-
-            // If ls is called directly on a single file
-            if (node.type === 'file') {
-              const name = targetPath.split('/').pop();
-              if (!longFormat) return `<span class="text-termText">${escapeHTML(name)}</span>`;
-              const sizeStr = formatSize(node.content.length, humanReadable);
-              return `<pre class="whitespace-pre text-termText">${node.perms}  1 ${node.owner} ${node.group} ${sizeStr} ${node.mtime} ${escapeHTML(name)}</pre>`;
-            }
-
-            let entries = [...node.children];
-            if (!showAll) {
-              entries = entries.filter((name) => !name.startsWith('.'));
-            } else {
-              entries = ['.', '..', ...entries];
-            }
-
-            if (!longFormat) {
-              const itemsHTML = entries
-                .map((name) => {
-                  if (name === '.' || name === '..') {
-                    return `<span class="text-termCyan font-bold">${name}/</span>`;
-                  }
-                  const childPath = (targetPath === '/' ? '' : targetPath) + '/' + name;
-                  const child = VFS[childPath];
-                  if (child && child.type === 'dir') {
-                    return `<span class="text-termCyan font-bold">${escapeHTML(name)}/</span>`;
-                  }
-                  if (name.endsWith('.sh') || name.endsWith('.log')) {
-                    return `<span class="text-termGreen">${escapeHTML(name)}</span>`;
-                  }
-                  return `<span class="text-termText">${escapeHTML(name)}</span>`;
-                })
-                .join('   ');
-              return `<div class="flex flex-wrap gap-x-5 gap-y-1">${itemsHTML}</div>`;
-            }
-
-            const lines = [`<span class="text-termMuted">total ${entries.length * 4}</span>`];
-            for (const name of entries) {
-              if (name === '.' || name === '..') {
-                const refPath = name === '.' ? targetPath : resolvePath('..', targetPath);
-                const refNode = VFS[refPath] || node;
-                const sizeStr = formatSize(4096, humanReadable);
-                lines.push(
-                  `${refNode.perms}  2 ${refNode.owner.padEnd(5)} ${refNode.group.padEnd(8)} ${sizeStr} ${refNode.mtime} <span class="text-termCyan font-bold">${name}/</span>`
-                );
-                continue;
-              }
-              const childPath = (targetPath === '/' ? '' : targetPath) + '/' + name;
-              const child = VFS[childPath];
-              const isDir = child.type === 'dir';
-              const byteLen = isDir ? 4096 : child.content.length;
-              const sizeStr = formatSize(byteLen, humanReadable);
-              const styledName = isDir
-                ? `<span class="text-termCyan font-bold">${escapeHTML(name)}/</span>`
-                : `<span class="text-termText">${escapeHTML(name)}</span>`;
-              lines.push(
-                `${child.perms}  ${isDir ? '2' : '1'} ${child.owner.padEnd(5)} ${child.group.padEnd(8)} ${sizeStr} ${child.mtime} ${styledName}`
-              );
-            }
-            return `<pre class="overflow-x-auto whitespace-pre leading-relaxed text-termText">${lines.join('\n')}</pre>`;
-          }
-        },
-
-        cd: {
-          desc: 'Change directory',
-          aliases: [],
-          run: (args) => {
-            const targetArg = args[0] || '~';
-            const targetPath = resolvePath(targetArg);
-            const node = VFS[targetPath];
-
-            if (!node) {
-              return `<span class="text-termRed">bash: cd: ${escapeHTML(targetArg)}: No such file or directory</span>`;
-            }
-            if (node.type !== 'dir') {
-              return `<span class="text-termRed">bash: cd: ${escapeHTML(targetArg)}: Not a directory</span>`;
-            }
-
-            currentDir = targetPath;
-            promptCwdEl.textContent = formatPromptPath(currentDir);
-            return '';
-          }
-        },
-
-        pwd: {
-          desc: 'Print working directory',
-          aliases: [],
-          run: () => `<span class="text-termText">${escapeHTML(currentDir)}</span>`
-        },
-
-        cat: {
-          desc: 'Read file contents',
-          aliases: ['less', 'more'],
-          run: (args) => {
-            if (!args.length) {
-              return `<span class="text-termRed">cat: missing file operand. Try <span class="text-termGreen">'cat about.md'</span></span>`;
-            }
-            const blocks = [];
-            for (const arg of args) {
-              const targetPath = resolvePath(arg);
-              const node = VFS[targetPath];
-              if (!node) {
-                blocks.push(`<span class="text-termRed">cat: ${escapeHTML(arg)}: No such file or directory</span>`);
-              } else if (node.type === 'dir') {
-                blocks.push(`<span class="text-termRed">cat: ${escapeHTML(arg)}: Is a directory</span>`);
-              } else {
-                blocks.push(renderFormattedFile(targetPath, node.content));
-              }
-            }
-            return blocks.join('<div class="my-2"></div>');
-          }
-        },
-
-        head: {
-          desc: 'Output first lines of a file',
-          aliases: [],
-          run: (args) => {
-            const fileArg = args.find((a) => !a.startsWith('-'));
-            if (!fileArg) return `<span class="text-termRed">head: missing file operand</span>`;
-            const targetPath = resolvePath(fileArg);
-            const node = VFS[targetPath];
-            if (!node) return `<span class="text-termRed">head: cannot open '${escapeHTML(fileArg)}': No such file or directory</span>`;
-            if (node.type === 'dir') return `<span class="text-termRed">head: error reading '${escapeHTML(fileArg)}': Is a directory</span>`;
-            const lines = node.content.split('\n').slice(0, 5).join('\n');
-            return `<pre class="whitespace-pre-wrap text-termText">${escapeHTML(lines)}</pre>`;
-          }
-        },
-
-        tail: {
-          desc: 'Output last lines of a file',
-          aliases: [],
-          run: (args) => {
-            const fileArg = args.find((a) => !a.startsWith('-'));
-            if (!fileArg) return `<span class="text-termRed">tail: missing file operand</span>`;
-            const targetPath = resolvePath(fileArg);
-            const node = VFS[targetPath];
-            if (!node) return `<span class="text-termRed">tail: cannot open '${escapeHTML(fileArg)}': No such file or directory</span>`;
-            if (node.type === 'dir') return `<span class="text-termRed">tail: error reading '${escapeHTML(fileArg)}': Is a directory</span>`;
-            const lines = node.content.split('\n').slice(-5).join('\n');
-            return `<pre class="whitespace-pre-wrap text-termText">${escapeHTML(lines)}</pre>`;
-          }
-        },
-
-        tree: {
-          desc: 'List contents of directories in a tree-like format',
-          aliases: [],
-          run: (args) => {
-            const targetArg = args[0] || '.';
-            const targetPath = resolvePath(targetArg);
-            const node = VFS[targetPath];
-            if (!node) return `<span class="text-termRed">${escapeHTML(targetArg)} [error opening dir]</span>`;
-            if (node.type !== 'dir') return `<span class="text-termText">${escapeHTML(targetArg)}</span>`;
-
-            const header = `<span class="text-termCyan font-bold">${escapeHTML(formatPromptPath(targetPath))}</span>`;
-            const lines = buildTreeLines(targetPath);
-            return `<pre class="whitespace-pre leading-relaxed text-termText">${[header, ...lines].join('\n')}</pre>`;
-          }
-        },
-
-        find: {
-          desc: 'Search for files in directory hierarchy',
-          aliases: [],
-          run: (args) => {
-            const query = (args[0] || '').toLowerCase();
-            const matches = Object.keys(VFS)
-              .filter((p) => p.startsWith(currentDir))
-              .filter((p) => !query || p.toLowerCase().includes(query))
-              .map((p) => {
-                if (p === currentDir) return '.';
-                return '.' + p.slice(currentDir === '/' ? 0 : currentDir.length);
-              });
-
-            if (!matches.length) {
-              return `<span class="text-termMuted">No matching paths found under ${escapeHTML(formatPromptPath(currentDir))}</span>`;
-            }
-            return `<pre class="whitespace-pre-wrap text-termText">${matches.map(escapeHTML).join('\n')}</pre>`;
-          }
-        },
-
-        grep: {
-          desc: 'Search text patterns across virtual files',
-          aliases: [],
-          run: (args) => {
-            if (!args.length) {
-              return `<span class="text-termRed">Usage: grep &lt;pattern&gt; [file]</span>`;
-            }
-            const term = args[0];
-            const regex = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-            const targetFile = args[1];
-
-            const filesToSearch = targetFile
-              ? [resolvePath(targetFile)]
-              : Object.keys(VFS).filter((p) => p.startsWith(HOME_DIR) && VFS[p].type === 'file');
-
-            const results = [];
-            for (const filePath of filesToSearch) {
-              const node = VFS[filePath];
-              if (!node || node.type !== 'file') continue;
-              const relName = formatPromptPath(filePath);
-              node.content.split('\n').forEach((line) => {
-                if (line.toLowerCase().includes(term.toLowerCase())) {
-                  const highlighted = escapeHTML(line).replace(
-                    regex,
-                    '<span class="bg-termAmber/25 text-termAmber font-bold">$1</span>'
-                  );
-                  results.push(`<span class="text-termPurple">${escapeHTML(relName)}</span>:<span class="text-termText">${highlighted}</span>`);
-                }
-              });
-            }
-
-            if (!results.length) {
-              return `<span class="text-termMuted">No matches found for '${escapeHTML(term)}'</span>`;
-            }
-            return `<pre class="whitespace-pre-wrap leading-relaxed">${results.join('\n')}</pre>`;
-          }
         },
 
         summary: {
-          desc: 'Display bio & summary',
+          description: 'Resume summary',
           aliases: ['about'],
-          run: () => renderFormattedFile('/home/guest/about.md', VFS['/home/guest/about.md'].content)
+          execute: () => `
+            <div class="space-y-2.5 max-w-3xl pl-3 border-l-2 border-term-green">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <span class="text-term-green font-bold text-base">Kunal Bangia</span>
+                <span class="text-xs text-term-muted">Prahran VIC 3181 • Australian Citizen</span>
+              </div>
+              <p class="text-term-cyan font-semibold text-xs sm:text-sm">Staff Systems Engineer | AWS Platforms, Kubernetes, IDP & GitOps</p>
+              <p class="text-term-text text-xs sm:text-sm">
+                Staff Systems Engineer at Commonwealth Bank of Australia with about 9 years of building and running mission-critical AWS infrastructure across banking, consulting and the public sector. I helped take the Standard Engineering Platform (SEP), CBA's multi-tenant Internal Developer Platform (IDP) on AWS EKS, from architecture to its first production tenant. I have led squads of up to 10 engineers and specialise in Kubernetes, GitOps, Terraform and AWS landing zones at enterprise scale.
+              </p>
+            </div>
+          `
         },
 
         experience: {
-          desc: 'Display career history',
+          description: 'Full career history',
           aliases: ['work', 'career'],
-          run: () => renderFormattedFile('/home/guest/experience.log', VFS['/home/guest/experience.log'].content)
+          execute: () => `
+            <div class="space-y-5 max-w-4xl">
+              <p class="text-term-amber font-semibold">Professional Experience:</p>
+
+              <div class="pl-3 border-l-2 border-term-green space-y-2.5">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <span class="text-term-green font-bold">Commonwealth Bank of Australia, Melbourne</span>
+                  <span class="text-xs text-term-muted">Jan 2024 – Present</span>
+                </div>
+                <p class="text-term-cyan font-semibold text-xs sm:text-sm">Staff Systems Engineer – AWS Platforms</p>
+
+                <div class="space-y-1 text-xs sm:text-sm">
+                  <p class="text-term-amber font-semibold">Staff Engineer, Standard Engineering Platform (SEP)</p>
+                  <ul class="list-disc pl-5 space-y-0.5 text-term-text">
+                    <li>Built SEP, a multi-tenant Internal Developer Platform (IDP) on AWS EKS that gives engineering teams one paved road from code to production.</li>
+                    <li>Designed the platform architecture: GitOps with Argo CD (Akuity), Terraform and Helm, with separate control-plane and data-plane AWS accounts.</li>
+                    <li>Productised self-service tenant onboarding and led workload migration to containers and GitOps; onboarded the platform's first production tenant.</li>
+                    <li>Built security in by default: signed images, GitHub OIDC federation and Vault-managed secrets.</li>
+                    <li>Run Kubernetes on AWS EKS: cluster upgrades, operational runbooks, Helm packaging and Argo CD delivery across control-plane and data-plane accounts.</li>
+                    <li>Own the roadmap and architecture decisions.</li>
+                  </ul>
+                </div>
+
+                <div class="space-y-1 text-xs sm:text-sm">
+                  <p class="text-term-amber font-semibold">Squad Lead, AWS DevOps & Landing Zone Lifecycle (10 engineers)</p>
+                  <ul class="list-disc pl-5 space-y-0.5 text-term-text">
+                    <li>Migrated 2,000 repositories from on-premises source control to GitHub (cloud) with zero downtime.</li>
+                    <li>Built a GitOps solution to migrate 200+ customer CI/CD stacks, with automated Wiz code scanning built in.</li>
+                    <li>Modernised AWS Step Functions and Lambda orchestration onto a containerised Temporal platform, provisioned with Terraform.</li>
+                    <li>Rebuilt the landing zone decommissioning process on serverless services.</li>
+                    <li>Supported L3 engineers on provisioning, AMI management, networking and identity issues.</li>
+                  </ul>
+                </div>
+
+                <div class="space-y-1 text-xs sm:text-sm">
+                  <p class="text-term-amber font-semibold">Squad Lead, AWS Backup (6 engineers)</p>
+                  <ul class="list-disc pl-5 space-y-0.5 text-term-text">
+                    <li>Delivered a serverless data backup solution on Commvault REST APIs and AWS-native services, strengthening compliance for financial services data.</li>
+                    <li>Introduced automated testing and CI/CD pipelines, streamlining the squad's delivery workflow.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="pl-3 border-l-2 border-term-cyan space-y-1.5">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <span class="text-term-cyan font-bold">Rackspace Technology, Sydney</span>
+                  <span class="text-xs text-term-muted">Mar 2021 – Jan 2024</span>
+                </div>
+                <p class="text-term-muted text-xs">Senior Cloud Engineer – embedded SRE, CBA Public Cloud squad • Global Racker of the Year 2021</p>
+                <ul class="list-disc pl-5 space-y-0.5 text-xs sm:text-sm text-term-text">
+                  <li>AWS Premier Consulting Partner with 1,300+ AWS certifications.</li>
+                  <li>Built an event-driven AWS landing zone decommissioning service (Lambda, Step Functions, DynamoDB, S3) orchestrating aws-nuke, cutting decommissioning and troubleshooting time by 90%.</li>
+                  <li>Rolled out AWS Instance Scheduler across all CBA AWS environments through AWS-native CI/CD, reducing compute costs by 60%.</li>
+                  <li>Built peering and inspection VPCs with AWS Network Firewall, plus a CI/CD pipeline that automates rule group deployments.</li>
+                  <li>Maintained and uplifted the bespoke landing zone provisioning platform (Lambda, Ansible, StackSets, Step Functions) and managed networking at scale: Transit Gateway, private hosted zones, DNS and proxy.</li>
+                </ul>
+              </div>
+
+              <div class="pl-3 border-l-2 border-term-border space-y-1.5">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <span class="text-term-text font-bold">AC3, Sydney</span>
+                  <span class="text-xs text-term-muted">Jun 2019 – Mar 2021</span>
+                </div>
+                <p class="text-term-muted text-xs">CloudOps Engineer (promoted from CloudOps Associate) • First AWS Premier Partner in ANZ</p>
+                <ul class="list-disc pl-5 space-y-0.5 text-xs sm:text-sm text-term-text">
+                  <li>Serving 700+ enterprises and over half of NSW Government.</li>
+                  <li>Delivered infrastructure changes for customer environments through peer review and formal change control.</li>
+                  <li>Served on the 24x7 primary/secondary on-call roster for critical production incidents, reporting to customer stakeholders.</li>
+                  <li>Ran cloud cost and operations audits and delivered optimisation recommendations.</li>
+                  <li>Implemented APM, automated alerting and dashboards to meet uptime targets for newly onboarded customers.</li>
+                </ul>
+              </div>
+
+              <div class="pl-3 border-l-2 border-term-border space-y-1.5">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <span class="text-term-text font-bold">CloudTen, Sydney</span>
+                  <span class="text-xs text-term-muted">Mar 2018 – Jun 2019</span>
+                </div>
+                <p class="text-term-muted text-xs">Cloud Engineer • AWS Advanced Consulting and Public Sector Partner</p>
+                <ul class="list-disc pl-5 space-y-0.5 text-xs sm:text-sm text-term-text">
+                  <li>AWS Advanced Consulting and Public Sector Partner with an ASX-listed parent.</li>
+                  <li>Reduced licence costs by automating patching with Jenkins, Python and S3.</li>
+                  <li>Automated agent deployment and server onboarding with Ansible.</li>
+                  <li>Built CI/CD pipelines with AWS CodePipeline, CodeBuild and CodeDeploy, Bash and PowerShell.</li>
+                  <li>Deployed containerised IAM applications on Kubernetes (kops), and automated service and incident management dashboards.</li>
+                </ul>
+              </div>
+            </div>
+          `
         },
 
         stack: {
-          desc: 'Display technical stack',
+          description: 'Core skills & technical stack',
           aliases: ['skills', 'tech'],
-          run: () => renderFormattedFile('/home/guest/stack.yaml', VFS['/home/guest/stack.yaml'].content)
-        },
-
-        projects: {
-          desc: 'Display all project files',
-          aliases: ['builds'],
-          run: () => {
-            const projectFiles = ['/home/guest/projects/worthly.md', '/home/guest/projects/aws-landing-zone.md', '/home/guest/projects/homelab-gitops.md'];
-            return projectFiles
-              .map((p) => `<div class="p-3 rounded-lg bg-termSurface/70 border border-termBorder">${renderFormattedFile(p, VFS[p].content)}</div>`)
-              .join('<div class="my-2.5"></div>');
-          }
-        },
-
-        links: {
-          desc: 'Display social & contact links',
-          aliases: ['contact', 'socials'],
-          run: () => `
-            <div class="space-y-2 max-w-xl pl-2 border-l-2 border-termPurple/70">
-              <p class="text-termAmber font-semibold">Connect & Links:</p>
-              <div class="space-y-1.5 text-xs sm:text-sm">
-                <div class="flex items-center gap-3">
-                  <span class="w-20 text-termMuted">GitHub:</span>
-                  <a href="https://github.com/kbdevops" target="_blank" rel="noopener noreferrer" class="text-termCyan hover:underline">
-                    https://github.com/kbdevops ↗
-                  </a>
+          execute: () => `
+            <div class="space-y-3 max-w-4xl">
+              <p class="text-term-amber font-semibold">Core Skills:</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs sm:text-sm">
+                <div class="p-3 rounded-lg bg-term-surface border border-term-border">
+                  <p class="text-term-cyan font-semibold mb-1">Platform & Containers</p>
+                  <p class="text-term-text">Internal Developer Platforms (IDP), AWS EKS, Kubernetes, Helm, Argo CD (Akuity), GitOps, Istio, Karpenter, Docker</p>
                 </div>
-                <div class="flex items-center gap-3">
-                  <span class="w-20 text-termMuted">LinkedIn:</span>
-                  <a href="https://www.linkedin.com/in/kunalbangia" target="_blank" rel="noopener noreferrer" class="text-termCyan hover:underline">
-                    https://linkedin.com/in/kunalbangia ↗
-                  </a>
+                <div class="p-3 rounded-lg bg-term-surface border border-term-border">
+                  <p class="text-term-green font-semibold mb-1">Infrastructure as Code</p>
+                  <p class="text-term-text">Terraform, CloudFormation and StackSets, Ansible</p>
                 </div>
-                <div class="flex items-center gap-3 flex-wrap">
-                  <span class="w-20 text-termMuted">Email:</span>
-                  <a href="mailto:hello@kbdevops.github.io" class="text-termGreen hover:underline">
-                    hello@kbdevops.github.io
-                  </a>
-                  <button
-                    type="button"
-                    onclick="copyToClipboard('hello@kbdevops.github.io', 'email address')"
-                    class="px-2 py-0.5 text-xs rounded bg-termSurface hover:bg-termBorder text-termMuted hover:text-termText border border-termBorder transition-colors cursor-pointer"
-                  >
-                    copy
-                  </button>
+                <div class="p-3 rounded-lg bg-term-surface border border-term-border">
+                  <p class="text-term-amber font-semibold mb-1">AWS</p>
+                  <p class="text-term-text">Landing zones & multi-account design, IAM, VPC, Transit Gateway, Route 53, Network Firewall, Lambda, Step Functions, DynamoDB, S3, EC2, RDS, CloudWatch</p>
+                </div>
+                <div class="p-3 rounded-lg bg-term-surface border border-term-border">
+                  <p class="text-term-red font-semibold mb-1">Security</p>
+                  <p class="text-term-text">HashiCorp Vault, GitHub OIDC federation, signed container images, Wiz</p>
+                </div>
+                <div class="p-3 rounded-lg bg-term-surface border border-term-border">
+                  <p class="text-term-purple font-semibold mb-1">CI/CD & Orchestration</p>
+                  <p class="text-term-text">GitHub Actions, Jenkins, AWS CodePipeline, Temporal</p>
+                </div>
+                <div class="p-3 rounded-lg bg-term-surface border border-term-border">
+                  <p class="text-term-cyan font-semibold mb-1">Languages & Observability</p>
+                  <p class="text-term-text">Python, Go, Bash, PowerShell • Splunk, Dynatrace, New Relic, PagerDuty, ServiceNow</p>
                 </div>
               </div>
             </div>
           `
         },
 
-        neofetch: {
-          desc: 'System & engineer information card',
-          aliases: ['fastfetch'],
-          run: () => {
-            const mins = Math.max(1, Math.floor((Date.now() - sessionStart) / 60000));
+        certs: {
+          description: 'Certifications',
+          aliases: ['certifications', 'creds'],
+          execute: () => `
+            <div class="space-y-2 max-w-3xl pl-3 border-l-2 border-term-amber text-xs sm:text-sm">
+              <p class="text-term-amber font-semibold">Certifications:</p>
+              <p><span class="text-term-cyan font-semibold">AWS:</span> Certified DevOps Engineer – Professional • Certified Security – Specialty • Certified Developer – Associate</p>
+              <p><span class="text-term-green font-semibold">Kubernetes:</span> Certified Kubernetes Administrator (CKA)</p>
+              <p><span class="text-term-purple font-semibold">HashiCorp:</span> Certified Terraform Associate</p>
+              <p><span class="text-term-red font-semibold">Red Hat:</span> Certified System Administrator (RHCSA) • Certified Engineer (RHCE)</p>
+            </div>
+          `
+        },
+
+        education: {
+          description: 'Academic background',
+          aliases: ['edu'],
+          execute: () => `
+            <div class="space-y-2.5 max-w-3xl pl-3 border-l-2 border-term-cyan text-xs sm:text-sm">
+              <p class="text-term-amber font-semibold">Education:</p>
+              <div>
+                <p class="text-term-green font-bold">Master of Information Technology (Networking and Software) <span class="text-term-muted font-normal">| 2013 – 2016</span></p>
+                <p class="text-term-text">Deakin University, Melbourne</p>
+                <p class="text-term-muted text-xs">Inducted into the Golden Key International Honour Society for high distinction results • Selected on merit for final-year major thesis program</p>
+              </div>
+              <div>
+                <p class="text-term-cyan font-bold">Professional Year in ICT <span class="text-term-muted font-normal">| 2016 – 2017</span></p>
+                <p class="text-term-text">Monash Professional Pathways, Melbourne</p>
+              </div>
+            </div>
+          `
+        },
+
+        projects: {
+          description: 'Key platform & automation projects',
+          aliases: ['builds'],
+          execute: () => `
+            <div class="space-y-3 max-w-3xl text-xs sm:text-sm">
+              <p class="text-term-amber font-semibold">Featured Platform Builds (inspect <span class="text-term-cyan">~/projects/</span> with <span class="text-term-green">cat</span>):</p>
+              <div class="p-3 rounded-lg bg-term-surface border border-term-border">
+                <p class="text-term-green font-bold">projects/sep-platform.md</p>
+                <p class="text-term-text">Multi-tenant internal developer platform on AWS EKS (Argo CD / Akuity, Terraform, Helm, split control/data-plane accounts, signed images, GitHub OIDC, Vault).</p>
+              </div>
+              <div class="p-3 rounded-lg bg-term-surface border border-term-border">
+                <p class="text-term-cyan font-bold">projects/landing-zone-automation.md</p>
+                <p class="text-term-text">Serverless aws-nuke decommissioning (-90% time), containerised Temporal orchestration via Terraform, 2,000-repo GitHub migration, 200+ CI/CD stack migrations with Wiz, and 60% cost reduction via AWS Instance Scheduler.</p>
+              </div>
+              <div class="p-3 rounded-lg bg-term-surface border border-term-border">
+                <p class="text-term-purple font-bold">projects/aws-backup-commvault.md</p>
+                <p class="text-term-text">Serverless financial data backup integrating Commvault REST APIs with AWS-native services, automated tests, and CI/CD.</p>
+              </div>
+            </div>
+          `
+        },
+
+        links: {
+          description: 'Contact & profile links',
+          aliases: ['contact'],
+          execute: () => `
+            <div class="space-y-1.5 max-w-2xl pl-3 border-l-2 border-term-purple text-xs sm:text-sm">
+              <p class="text-term-amber font-semibold">Contact & Links:</p>
+              <p><span class="text-term-muted inline-block w-24">Location:</span> <span class="text-term-text">Prahran VIC 3181, Australia</span></p>
+              <p>
+                <span class="text-term-muted inline-block w-24">Phone:</span>
+                <span class="text-term-text">+61 450 418 918</span>
+                <button type="button" onclick="copyHandle('+61 450 418 918', 'phone number')" class="ml-2 px-2 py-0.5 text-xs rounded bg-term-surface border border-term-border text-term-muted hover:text-term-text cursor-pointer">copy</button>
+              </p>
+              <p>
+                <span class="text-term-muted inline-block w-24">Email:</span>
+                <a href="mailto:kunalbangia@live.com" class="text-term-green hover:underline">kunalbangia@live.com</a>
+                <button type="button" onclick="copyHandle('kunalbangia@live.com', 'email')" class="ml-2 px-2 py-0.5 text-xs rounded bg-term-surface border border-term-border text-term-muted hover:text-term-text cursor-pointer">copy</button>
+              </p>
+              <p>
+                <span class="text-term-muted inline-block w-24">LinkedIn:</span>
+                <a href="https://linkedin.com/in/kbangia" target="_blank" rel="noopener noreferrer" class="text-term-cyan hover:underline">https://linkedin.com/in/kbangia ↗</a>
+              </p>
+              <p>
+                <span class="text-term-muted inline-block w-24">GitHub:</span>
+                <a href="https://github.com/kbdevops" target="_blank" rel="noopener noreferrer" class="text-term-cyan hover:underline">https://github.com/kbdevops ↗</a>
+              </p>
+            </div>
+          `
+        },
+
+        pwd: {
+          description: 'Print current directory',
+          aliases: [],
+          execute: () => `<div class="text-term-text">${escapeHTML(currentDir)}</div>`
+        },
+
+        ls: {
+          description: 'List directory contents',
+          aliases: ['ll'],
+          execute: (raw, args, cmdName) => {
+            const flags = [];
+            const pathArgs = [];
+            for (const a of args) {
+              if (a.startsWith('-') && a.length > 1) flags.push(a);
+              else pathArgs.push(a);
+            }
+            const combinedFlags = (cmdName === 'll' ? 'lah' : '') + flags.join('');
+            const showAll = combinedFlags.includes('a');
+            const longFmt = combinedFlags.includes('l');
+
+            const target = resolvePath(pathArgs[0] || '.');
+            const node = VFS[target];
+            if (!node) {
+              return `<p class="text-term-red">ls: cannot access '${escapeHTML(pathArgs[0] || target)}': No such file or directory</p>`;
+            }
+            if (node.type === 'file') {
+              const base = target.split('/').pop();
+              return longFmt
+                ? `<pre class="text-xs sm:text-sm text-term-text">${node.perms}  ${node.owner} ${node.group}  ${node.size.padStart(5)}  ${node.mtime}  ${escapeHTML(base)}</pre>`
+                : `<span class="text-term-text">${escapeHTML(base)}</span>`;
+            }
+
+            const children = getChildren(target, showAll);
+            if (!longFmt) {
+              const items = children.map((c) =>
+                c.node.type === 'dir'
+                  ? `<span class="text-term-cyan font-bold">${escapeHTML(c.name)}/</span>`
+                  : `<span class="text-term-text">${escapeHTML(c.name)}</span>`
+              );
+              return `<div class="flex flex-wrap gap-x-5 gap-y-1">${items.join('') || '<span class="text-term-muted">(empty)</span>'}</div>`;
+            }
+
+            const lines = [];
+            if (showAll) {
+              lines.push(`${node.perms}  ${node.owner} ${node.group}  ${node.size.padStart(5)}  ${node.mtime}  <span class="text-term-cyan font-bold">.</span>`);
+              const parentPath = resolvePath(target + '/..');
+              const pNode = VFS[parentPath] || VFS['/'];
+              lines.push(`${pNode.perms}  ${pNode.owner} ${pNode.group}  ${pNode.size.padStart(5)}  ${pNode.mtime}  <span class="text-term-cyan font-bold">..</span>`);
+            }
+            for (const c of children) {
+              const nameFormatted = c.node.type === 'dir'
+                ? `<span class="text-term-cyan font-bold">${escapeHTML(c.name)}/</span>`
+                : `<span class="text-term-green">${escapeHTML(c.name)}</span>`;
+              lines.push(`${c.node.perms}  ${c.node.owner} ${c.node.group}  ${c.node.size.padStart(5)}  ${c.node.mtime}  ${nameFormatted}`);
+            }
+
             return `
-              <div class="grid grid-cols-1 md:grid-cols-[auto_1fr] gap-6 items-center p-3 rounded-lg bg-termSurface/50 border border-termBorder/70 max-w-3xl">
-                <pre class="text-termCyan font-bold leading-tight text-xs select-none">
-       /\\
-      /  \\
-     / /\\ \\
-    / ____ \\
-   /_/    \\_\\
-  kbdevops@k3s</pre>
-                <div class="space-y-1 text-xs sm:text-sm">
-                  <div><span class="text-termCyan font-bold">guest</span><span class="text-termMuted">@</span><span class="text-termGreen font-bold">kbdevops.github.io</span></div>
-                  <div class="text-termMuted">-------------------------------</div>
-                  <div><span class="text-termCyan font-semibold">OS:</span> Alpine Linux v3.20 (WebAssembly/Browser)</div>
-                  <div><span class="text-termCyan font-semibold">Host:</span> GitHub Pages Edge CDN</div>
-                  <div><span class="text-termCyan font-semibold">Kernel:</span> 6.6.65-0-lts x86_64</div>
-                  <div><span class="text-termCyan font-semibold">Uptime:</span> ${mins} min${mins === 1 ? '' : 's'}</div>
-                  <div><span class="text-termCyan font-semibold">Shell:</span> kbsh 2.0 (POSIX-compatible)</div>
-                  <div><span class="text-termCyan font-semibold">Role:</span> Staff Systems & Platform Engineer</div>
-                  <div><span class="text-termCyan font-semibold">Location:</span> Melbourne, VIC, Australia</div>
-                  <div><span class="text-termCyan font-semibold">Stack:</span> AWS · K8s · TFE · Temporal · Go · Python</div>
-                  <div class="pt-1.5 flex gap-1.5">
-                    <span class="w-4 h-3 rounded-sm bg-termRed inline-block"></span>
-                    <span class="w-4 h-3 rounded-sm bg-termGreen inline-block"></span>
-                    <span class="w-4 h-3 rounded-sm bg-termAmber inline-block"></span>
-                    <span class="w-4 h-3 rounded-sm bg-termCyan inline-block"></span>
-                    <span class="w-4 h-3 rounded-sm bg-termPurple inline-block"></span>
-                  </div>
-                </div>
+              <div class="space-y-1">
+                <p class="text-xs text-term-muted">total ${children.length + (showAll ? 2 : 0)}</p>
+                <pre class="text-xs sm:text-sm leading-relaxed overflow-x-auto">${lines.join('\n')}</pre>
               </div>
             `;
           }
         },
 
-        kubectl: {
-          desc: 'Inspect homelab & platform k3s cluster resources',
-          aliases: ['k'],
-          run: (args) => {
-            const sub = (args[0] || '').toLowerCase();
-            const res = (args[1] || '').toLowerCase();
-
-            if (sub === 'get' && (res === 'pods' || res === 'po' || res === 'pod')) {
-              return `
-                <pre class="overflow-x-auto whitespace-pre text-xs sm:text-sm leading-relaxed text-termText"><span class="text-termMuted">NAMESPACE       NAME                                      READY   STATUS    RESTARTS   AGE</span>
-default         worthly-api-6d8f9c7b4-xk92p               1/1     <span class="text-termGreen">Running</span>   0          14d
-default         worthly-ui-5b7c8d9f2-m4n8q                1/1     <span class="text-termGreen">Running</span>   0          14d
-argocd          argocd-server-7f9b8c6d5-9v2lp             1/1     <span class="text-termGreen">Running</span>   0          42d
-kargo           kargo-controller-6c5d4e3f2-7w8zr          1/1     <span class="text-termGreen">Running</span>   0          29d
-monitoring      prometheus-k3s-0                          2/2     <span class="text-termGreen">Running</span>   0          61d
-monitoring      grafana-loki-stack-8a7b6c5d4-3t2ym        1/1     <span class="text-termGreen">Running</span>   0          61d</pre>
-              `;
+        cd: {
+          description: 'Change current directory',
+          aliases: [],
+          execute: (raw, args) => {
+            const dest = resolvePath(args[0] || '~');
+            const node = VFS[dest];
+            if (!node) {
+              return `<p class="text-term-red">bash: cd: ${escapeHTML(args[0] || dest)}: No such file or directory</p>`;
             }
-
-            if (sub === 'get' && (res === 'nodes' || res === 'no' || res === 'node')) {
-              return `
-                <pre class="overflow-x-auto whitespace-pre text-xs sm:text-sm leading-relaxed text-termText"><span class="text-termMuted">NAME             STATUS   ROLES                  AGE    VERSION</span>
-alpine-k3s-01    <span class="text-termGreen">Ready</span>    control-plane,master   184d   v1.31.3+k3s1
-alpine-k3s-02    <span class="text-termGreen">Ready</span>    worker                 184d   v1.31.3+k3s1
-alpine-k3s-03    <span class="text-termGreen">Ready</span>    worker                 112d   v1.31.3+k3s1</pre>
-              `;
+            if (node.type !== 'dir') {
+              return `<p class="text-term-red">bash: cd: ${escapeHTML(args[0] || dest)}: Not a directory</p>`;
             }
-
-            if (sub === 'get' && (res === 'ns' || res === 'namespaces')) {
-              return `
-                <pre class="overflow-x-auto whitespace-pre text-xs sm:text-sm leading-relaxed text-termText"><span class="text-termMuted">NAME              STATUS   AGE</span>
-default           <span class="text-termGreen">Active</span>   184d
-kube-system       <span class="text-termGreen">Active</span>   184d
-argocd            <span class="text-termGreen">Active</span>   180d
-kargo             <span class="text-termGreen">Active</span>   95d
-monitoring        <span class="text-termGreen">Active</span>   178d</pre>
-              `;
-            }
-
-            return `<span class="text-termMuted">Usage: kubectl get [pods | nodes | ns]</span>`;
+            currentDir = dest;
+            updatePromptCwd();
+            return '';
           }
         },
 
-        docker: {
-          desc: 'Inspect running containers',
-          aliases: [],
-          run: (args) => {
-            if (args[0] === 'ps') {
-              return `
-                <pre class="overflow-x-auto whitespace-pre text-xs sm:text-sm leading-relaxed text-termText"><span class="text-termMuted">CONTAINER ID   IMAGE                              STATUS          PORTS                    NAMES</span>
-8f3a91c2b401   ghcr.io/kbdevops/worthly:latest    Up 2 weeks      0.0.0.0:8080->8080/tcp   worthly
-4c19e8d7a210   temporalio/auto-setup:1.25.2       Up 3 weeks      7233/tcp                 temporal-dev
-9a02b7f6e543   grafana/grafana:11.3.0             Up 6 weeks      0.0.0.0:3000->3000/tcp   grafana</pre>
-              `;
+        cat: {
+          description: 'Display file contents',
+          aliases: ['less', 'head', 'tail'],
+          execute: (raw, args, cmdName) => {
+            if (!args.length) {
+              return `<p class="text-term-red">${cmdName}: missing file operand</p>`;
             }
-            return `<span class="text-termMuted">Usage: docker ps</span>`;
+            const target = resolvePath(args[0]);
+            const node = VFS[target];
+            if (!node) {
+              return `<p class="text-term-red">${cmdName}: ${escapeHTML(args[0])}: No such file or directory</p>`;
+            }
+            if (node.type === 'dir') {
+              return `<p class="text-term-red">${cmdName}: ${escapeHTML(args[0])}: Is a directory</p>`;
+            }
+
+            let text = node.content;
+            const allLines = text.split('\n');
+            if (cmdName === 'head') text = allLines.slice(0, 12).join('\n');
+            if (cmdName === 'tail') text = allLines.slice(-12).join('\n');
+
+            return `<pre class="text-xs sm:text-sm text-term-text whitespace-pre-wrap break-words bg-term-surface/50 p-3 rounded-lg border border-term-border/70">${escapeHTML(text)}</pre>`;
           }
         },
 
-        git: {
-          desc: 'Inspect repository status and logs',
+        tree: {
+          description: 'Display files and directories in a tree',
           aliases: [],
-          run: (args) => {
-            const sub = (args[0] || '').toLowerCase();
-            if (sub === 'status') {
-              return `
-                <pre class="whitespace-pre-wrap text-xs sm:text-sm text-termText">On branch <span class="text-termGreen font-semibold">main</span>
-Your branch is up to date with <span class="text-termCyan">'origin/main'</span>.
-
-nothing to commit, working tree clean</pre>
-              `;
+          execute: (raw, args) => {
+            const start = resolvePath(args[0] || '.');
+            const node = VFS[start];
+            if (!node || node.type !== 'dir') {
+              return `<p class="text-term-red">tree: '${escapeHTML(args[0] || start)}' is not a directory</p>`;
             }
-            if (sub === 'log') {
-              return `
-                <pre class="whitespace-pre-wrap text-xs sm:text-sm leading-relaxed text-termText"><span class="text-termAmber">commit 9e4d21a (HEAD -> main, origin/main)</span>
-Author: Kunal Bangia &lt;hello@kbdevops.github.io&gt;
-Date:   Sat Dec 12 20:00:00 2026 +1100
 
-    feat(shell): add virtual POSIX filesystem, piping, and k3s commands
-
-<span class="text-termAmber">commit 4b1c80f</span>
-Author: Kunal Bangia &lt;hello@kbdevops.github.io&gt;
-Date:   Sat Dec 12 19:47:00 2026 +1100
-
-    feat: initial terminal portfolio deployment</pre>
-              `;
+            const lines = [`<span class="text-term-cyan font-bold">${escapeHTML(formatDisplayPath(start))}</span>`];
+            function walk(dir, prefix) {
+              const kids = getChildren(dir, false);
+              kids.forEach((item, idx) => {
+                const isLast = idx === kids.length - 1;
+                const branch = isLast ? '└── ' : '├── ';
+                const label = item.node.type === 'dir'
+                  ? `<span class="text-term-cyan font-bold">${escapeHTML(item.name)}/</span>`
+                  : `<span class="text-term-green">${escapeHTML(item.name)}</span>`;
+                lines.push(`${escapeHTML(prefix)}${branch}${label}`);
+                if (item.node.type === 'dir') {
+                  walk(item.path, prefix + (isLast ? '    ' : '│   '));
+                }
+              });
             }
-            return `<span class="text-termMuted">Usage: git [status | log]</span>`;
+            walk(start, '');
+            return `<pre class="text-xs sm:text-sm leading-relaxed">${lines.join('\n')}</pre>`;
           }
         },
 
-        ps: {
-          desc: 'Report process snapshot',
+        grep: {
+          description: 'Search pattern in resume files',
           aliases: [],
-          run: () => `
-            <pre class="overflow-x-auto whitespace-pre text-xs sm:text-sm leading-relaxed text-termText"><span class="text-termMuted">PID   USER     TIME  COMMAND</span>
-  1   root     0:01  /sbin/init
- 42   kunal    0:04  /usr/bin/k3s server --disable traefik
- 88   kunal    0:02  /usr/local/bin/temporal-worker --namespace landing-zone
-104   guest    0:00  -kbsh (interactive browser shell)
-119   guest    0:00  ps aux</pre>
-          `
-        },
-
-        uname: {
-          desc: 'Print system kernel information',
-          aliases: [],
-          run: (args) => {
-            if (args.includes('-a')) {
-              return `<span class="text-termText">Linux kbdevops.github.io 6.6.65-0-lts #1-Alpine SMP PREEMPT_DYNAMIC x86_64 GNU/Linux</span>`;
+          execute: (raw, args) => {
+            if (!args.length) {
+              return `<p class="text-term-red">usage: grep &lt;pattern&gt; [path]</p>`;
             }
-            return `<span class="text-termText">Linux</span>`;
-          }
-        },
+            const pattern = args[0];
+            let regex;
+            try {
+              regex = new RegExp(pattern, 'i');
+            } catch (_) {
+              regex = new RegExp(pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+            }
 
-        whoami: {
-          desc: 'Print effective user name',
-          aliases: [],
-          run: () => `<span class="text-termGreen font-semibold">guest</span>`
-        },
+            const targets = args[1]
+              ? [resolvePath(args[1])]
+              : Object.keys(VFS).filter((p) => VFS[p].type === 'file');
 
-        id: {
-          desc: 'Print user and group IDs',
-          aliases: [],
-          run: () => `<span class="text-termText">uid=1000(guest) gid=1000(guest) groups=1000(guest),998(visitors)</span>`
-        },
+            const matches = [];
+            for (const path of targets) {
+              const fileNode = VFS[path];
+              if (!fileNode || fileNode.type !== 'file') continue;
+              fileNode.content.split('\n').forEach((line, i) => {
+                if (regex.test(line)) {
+                  const highlighted = line.replace(
+                    new RegExp(regex.source, 'gi'),
+                    (m) => `<span class="bg-term-amber/25 text-term-amber font-bold">${escapeHTML(m)}</span>`
+                  );
+                  matches.push(`<span class="text-term-cyan">${escapeHTML(formatDisplayPath(path))}</span>:<span class="text-term-muted">${i + 1}</span>: ${highlighted}`);
+                }
+              });
+            }
 
-        date: {
-          desc: 'Print current system date and time',
-          aliases: [],
-          run: () => `<span class="text-termText">${escapeHTML(new Date().toString())}</span>`
-        },
-
-        uptime: {
-          desc: 'Tell how long the system has been running',
-          aliases: [],
-          run: () => {
-            const mins = Math.max(1, Math.floor((Date.now() - sessionStart) / 60000));
-            return `<span class="text-termText">${new Date().toTimeString().slice(0, 8)} up ${mins} min, 1 user, load average: 0.04, 0.08, 0.05</span>`;
-          }
-        },
-
-        env: {
-          desc: 'Display environment variables',
-          aliases: ['printenv'],
-          run: () => `
-            <pre class="whitespace-pre-wrap text-xs sm:text-sm text-termText">USER=guest
-HOME=/home/guest
-PWD=${escapeHTML(currentDir)}
-SHELL=/bin/kbsh
-HOSTNAME=kbdevops.github.io
-AWS_DEFAULT_REGION=ap-southeast-2
-TERM=xterm-256color</pre>
-          `
-        },
-
-        echo: {
-          desc: 'Display a line of text',
-          aliases: [],
-          run: (args) => {
-            const expanded = args.map((a) => {
-              if (a === '$PWD') return currentDir;
-              if (a === '$HOME') return HOME_DIR;
-              if (a === '$USER') return 'guest';
-              if (a === '$SHELL') return '/bin/kbsh';
-              return a;
-            });
-            return `<span class="text-termText">${escapeHTML(expanded.join(' '))}</span>`;
+            if (!matches.length) {
+              return `<p class="text-term-muted">No matches found for '${escapeHTML(pattern)}'.</p>`;
+            }
+            return `<div class="space-y-0.5 text-xs sm:text-sm font-mono">${matches.join('<br>')}</div>`;
           }
         },
 
         history: {
-          desc: 'Display command history',
+          description: 'Show entered command history',
           aliases: [],
-          run: () => {
-            if (!commandHistory.length) return `<span class="text-termMuted">No commands in history yet.</span>`;
-            const lines = commandHistory.map((cmd, idx) => `${String(idx + 1).padStart(4, ' ')}  ${escapeHTML(cmd)}`);
-            return `<pre class="whitespace-pre-wrap text-termText">${lines.join('\n')}</pre>`;
+          execute: () => {
+            if (!commandHistory.length) return `<p class="text-term-muted">No commands in history yet.</p>`;
+            const rows = commandHistory.map((cmd, idx) => `  ${String(idx + 1).padStart(3, ' ')}  ${escapeHTML(cmd)}`);
+            return `<pre class="text-xs sm:text-sm text-term-text">${rows.join('\n')}</pre>`;
           }
         },
 
-        man: {
-          desc: 'Display manual page for a command',
+        whoami: {
+          description: 'Print current user',
           aliases: [],
-          run: (args) => {
-            const target = (args[0] || '').toLowerCase();
-            if (!target) return `<span class="text-termMuted">What manual page do you want? For example, try 'man ls'.</span>`;
-            const resolved = resolveCommand(target);
-            if (!resolved) return `<span class="text-termRed">No manual entry for ${escapeHTML(target)}</span>`;
-            return `<div class="space-y-1"><p class="text-termCyan font-bold">NAME</p><p class="pl-4 text-termText">${escapeHTML(resolved.key)} — ${escapeHTML(resolved.handler.desc)}</p></div>`;
+          execute: () => `<div class="text-term-text">${USER}</div>`
+        },
+
+        uptime: {
+          description: 'Time since this page loaded',
+          aliases: [],
+          execute: () => {
+            const mins = Math.floor(performance.now() / 60000);
+            return `<div class="text-term-text">up ${mins} min, 1 user, load average: 0.00 (nothing paging)</div>`;
           }
         },
 
-        sudo: {
-          desc: 'Execute a command as superuser',
+        deploy: {
+          description: 'Simulate a GitOps / EKS deployment',
           aliases: [],
-          run: () => `<span class="text-termRed">guest is not in the sudoers file. This incident will be reported to /var/log/auth.log.</span>`
+          execute: (raw, args) => {
+            const target = escapeHTML(args[0] || 'sep-data-plane-au-east');
+            const now = new Date();
+            const isFridayAfternoon = now.getDay() === 5 && now.getHours() >= 15;
+            const fridayNote = isFridayAfternoon
+              ? `<p class="text-term-red font-semibold mt-1">⚠ Warning: Friday afternoon deploy detected. Vault break-glass pager is on standby.</p>`
+              : `<p class="text-term-green mt-1">✓ Rollout healthy. Zero dropped requests; Argo CD sync status: Synced / Healthy.</p>`;
+
+            return `
+              <pre class="text-xs sm:text-sm leading-relaxed text-term-text">[argocd] Syncing application '${target}' (revision: feat/karpenter-nodepool @ 9f4c21a)
+[oidc]   GitHub Actions OIDC token verified -> assumed SepPlatformDeployRole
+[wiz]    Container image signature & vulnerability gate: PASSED (0 critical CVEs)
+[vault]  Dynamic credentials injected via CSI driver
+[eks]    Rolling update across ap-southeast-2a, ap-southeast-2b, ap-southeast-2c: 12/12 pods Ready</pre>
+              ${fridayNote}
+            `;
+          }
         },
 
-        banner: {
-          desc: 'Reprint welcome ASCII banner',
-          aliases: [],
-          run: () => `
-            <div class="space-y-3">
-              <pre class="ascii-art text-termText font-bold overflow-x-auto py-1 text-[10px] sm:text-xs md:text-sm">${ASCII_BANNER}</pre>
-              <div class="space-y-1 text-termText">
-                <p>Type <span class="text-termGreen font-semibold">'help'</span> for commands or <span class="text-termCyan font-semibold">'ls -lah'</span> to explore files.</p>
-              </div>
+        oncall: {
+          description: 'Simulate a late-night on-call alert check',
+          aliases: ['pagerduty'],
+          execute: () => `
+            <div class="space-y-1.5 text-xs sm:text-sm max-w-3xl">
+              <p class="text-term-amber font-bold">[PAGERDUTY] 03:14 AEST — Check: KarpenterUnschedulablePods (sep-prod-eks)</p>
+              <p class="text-term-text">1. Checked Splunk & Dynatrace: API server latency normal (p99 18ms), no control-plane errors.</p>
+              <p class="text-term-text">2. Checked EC2 capacity in ap-southeast-2: spot pool throttled on one instance family; Karpenter fallback provisioned on-demand node in 24s.</p>
+              <p class="text-term-green font-semibold">3. Auto-remediated. Acked incident, updated runbook note, back to sleep.</p>
             </div>
           `
         },
 
+        matrix: {
+          description: 'Launch Matrix rain animation',
+          aliases: [],
+          execute: () => {
+            startMatrix();
+            return `<p class="text-term-green">Entering the Matrix...</p>`;
+          }
+        },
+
+        cowsay: {
+          description: 'ASCII cow speaks your text',
+          aliases: [],
+          execute: (raw, args) => {
+            const msg = args.join(' ') || 'GitOps > clickops, and always verify OIDC + Vault!';
+            const line = msg.slice(0, 64);
+            const border = '-'.repeat(line.length + 2);
+            return `
+              <pre class="text-xs sm:text-sm text-term-green leading-tight overflow-x-auto"> ${border}
+&lt; ${escapeHTML(line)} &gt;
+ ${border}
+        \\   ^__^
+         \\  (oo)\\_______
+            (__)\\       )\\/\\
+                ||----w |
+                ||     ||</pre>
+            `;
+          }
+        },
+
+        fortune: {
+          description: 'Random platform / SRE fortune',
+          aliases: [],
+          execute: () => {
+            const fortunes = [
+              'If it is not in Git and applied via Terraform or Argo CD, it is only a matter of time before drift bites.',
+              'Separate control-plane and data-plane blast radii before the first production tenant arrives.',
+              'Automating decommissioning with guardrails saves far more sleep than manual cleanup scripts.',
+              'Good observability answers why before the customer opens a ServiceNow ticket.',
+              'Least privilege via OIDC federation beats long-lived static keys every single time.'
+            ];
+            const pick = fortunes[Math.floor(Math.random() * fortunes.length)];
+            return `<p class="text-term-amber italic">"${escapeHTML(pick)}"</p>`;
+          }
+        },
+
+        coffee: {
+          description: 'Brew a terminal espresso',
+          aliases: ['espresso'],
+          execute: () => `
+            <pre class="text-xs sm:text-sm text-term-amber leading-tight">
+      ( (
+       ) )
+    ........
+    |      |]
+    \\      /
+     \`----'
+Brewing double ristretto for Melbourne on-call duty... Done.</pre>
+          `
+        },
+
+        ping: {
+          description: 'Ping a target host',
+          aliases: [],
+          execute: (raw, args) => {
+            const target = escapeHTML(args[0] || HOST);
+            return `
+              <pre class="text-xs sm:text-sm text-term-text leading-relaxed">PING ${target} (185.199.108.153): 56 data bytes
+64 bytes from ${target}: icmp_seq=0 ttl=57 time=6.4 ms
+64 bytes from ${target}: icmp_seq=1 ttl=57 time=6.1 ms
+64 bytes from ${target}: icmp_seq=2 ttl=57 time=6.3 ms
+
+--- ${target} ping statistics ---
+3 packets transmitted, 3 packets received, 0.0% packet loss</pre>
+            `;
+          }
+        },
+
+        kubectl: {
+          description: 'Simulated kubectl status',
+          aliases: ['k'],
+          execute: (raw, args) => {
+            const sub = (args[0] || 'get').toLowerCase();
+            if (sub === 'get' && (args[1] === 'nodes' || args[1] === 'node')) {
+              return `
+                <pre class="text-xs sm:text-sm text-term-text overflow-x-auto">NAME                                         STATUS   ROLES    AGE   VERSION
+ip-10-12-1-44.ap-southeast-2.compute.internal  Ready    &lt;none&gt;   28d   v1.31.2-eks-platform
+ip-10-12-2-89.ap-southeast-2.compute.internal  Ready    &lt;none&gt;   28d   v1.31.2-eks-platform
+ip-10-12-3-19.ap-southeast-2.compute.internal  Ready    &lt;none&gt;   14d   v1.31.2-eks-platform</pre>
+              `;
+            }
+            return `
+              <pre class="text-xs sm:text-sm text-term-text overflow-x-auto">NAMESPACE          NAME                                       READY   STATUS    RESTARTS   AGE
+sep-system         argocd-application-controller-0            1/1     Running   0          28d
+sep-system         karpenter-7c9d84b6f5-x2m9q                 1/1     Running   0          14d
+sep-security       vault-agent-injector-65d9b8c7f4-p8k2l     1/1     Running   0          28d
+sep-observability  otel-collector-agent-4n8r2                 1/1     Running   0          21d</pre>
+            `;
+          }
+        },
+
+        docker: {
+          description: 'Simulated container ps output',
+          aliases: [],
+          execute: () => `
+            <pre class="text-xs sm:text-sm text-term-text overflow-x-auto">CONTAINER ID   IMAGE                        COMMAND                  STATUS         PORTS      NAMES
+8a3c91f02d11   temporalio/server:1.25.1   "/etc/temporal/start"    Up 19 days                temporal-orchestrator
+5e19b4c80a77   argoproj/argocd:v2.13.3    "/usr/local/bin/argocd"  Up 28 days                akuity-gitops-agent
+c27f08e11b43   wizsec/scanner:latest        "/bin/wiz-cli scan"      Up 6 days                 wiz-ci-scanner</pre>
+          `
+        },
+
+        git: {
+          description: 'Show portfolio repository status or log',
+          aliases: [],
+          execute: (raw, args) => {
+            const sub = (args[0] || 'status').toLowerCase();
+            if (sub === 'log') {
+              return `
+                <pre class="text-xs sm:text-sm text-term-text overflow-x-auto"><span class="text-term-amber">commit e4b8210</span> (HEAD -> main, origin/main)
+Author: Kunal Bangia &lt;kunalbangia@live.com&gt;
+Date:   Sat Dec 12 20:10:00 2026 +1100
+
+    feat(shell): add virtual POSIX filesystem & SRE commands
+
+<span class="text-term-amber">commit 91d04a2</span>
+Author: Kunal Bangia &lt;kunalbangia@live.com&gt;
+Date:   Sat Dec 12 19:50:00 2026 +1100
+
+    chore(pages): deploy interactive CLI portfolio to kbdevops.github.io</pre>
+              `;
+            }
+            return `
+              <pre class="text-xs sm:text-sm text-term-text">On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean</pre>
+            `;
+          }
+        },
+
+        theme: {
+          description: 'Switch terminal color theme',
+          aliases: [],
+          execute: (raw, args) => {
+            const name = (args[0] || '').toLowerCase();
+            if (!name) {
+              return `<p class="text-term-text">Available themes: <span class="text-term-cyan">${Object.keys(THEMES).join(', ')}</span>. Usage: <span class="text-term-green">theme dracula</span></p>`;
+            }
+            if (applyTheme(name)) {
+              return `<p class="text-term-green">Switched terminal theme to '${escapeHTML(name)}'.</p>`;
+            }
+            return `<p class="text-term-red">Unknown theme '${escapeHTML(name)}'. Available: ${Object.keys(THEMES).join(', ')}</p>`;
+          }
+        },
+
+        crt: {
+          description: 'Toggle retro CRT scanlines',
+          aliases: [],
+          execute: (raw, args) => {
+            const mode = (args[0] || '').toLowerCase();
+            let nextState;
+            if (mode === 'on') nextState = true;
+            else if (mode === 'off') nextState = false;
+            else nextState = !document.body.classList.contains('crt-enabled');
+
+            applyCrt(nextState);
+            return `<p class="text-term-green">CRT scanlines ${nextState ? 'ENABLED' : 'DISABLED'}.</p>`;
+          }
+        },
+
+        sudo: {
+          description: 'Run command as root',
+          aliases: [],
+          execute: (raw, args) => {
+            if (args.join(' ').trim() === '!!') {
+              const prev = commandHistory[commandHistory.length - 2];
+              if (prev) return `<p class="text-term-muted">sudo: cannot escalate '${escapeHTML(prev)}' in read-only browser session.</p>`;
+            }
+            return `<p class="text-term-red">${USER} is not in the sudoers file. This incident will be reported.</p>`;
+          }
+        },
+
+        rm: {
+          description: 'Remove files (safe guard)',
+          aliases: [],
+          execute: (raw, args) => {
+            if (args.join(' ').includes('-rf') && (args.includes('/') || args.includes('/*'))) {
+              return `<p class="text-term-red font-semibold">Nice try. Production clusters and virtual filesystems have deletion protection enabled.</p>`;
+            }
+            return `<p class="text-term-red">rm: permission denied on read-only portfolio filesystem</p>`;
+          }
+        },
+
         clear: {
-          desc: 'Clear terminal screen',
+          description: 'Clear terminal output',
           aliases: ['cls'],
-          run: () => null
+          execute: () => null
         }
       };
 
-      // Resolve command name or alias
-      function resolveCommand(rawCmd) {
-        const clean = rawCmd.trim().toLowerCase();
-        if (COMMANDS[clean]) return { key: clean, handler: COMMANDS[clean] };
-        for (const [key, obj] of Object.entries(COMMANDS)) {
-          if (obj.aliases && obj.aliases.includes(clean)) {
-            return { key, handler: obj };
+      // Lookup command or alias
+      function resolveCommand(name) {
+        const key = name.toLowerCase();
+        if (COMMANDS[key]) return { name: key, cmd: COMMANDS[key] };
+        for (const [k, v] of Object.entries(COMMANDS)) {
+          if (v.aliases && v.aliases.includes(key)) {
+            return { name: k, cmd: v };
           }
         }
         return null;
       }
 
-      // Filter rendered HTML output through `| grep <term>`
-      function applyGrepPipe(htmlOutput, grepTerm) {
-        if (!grepTerm) return htmlOutput;
-        const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = htmlOutput;
-        const plainLines = tempDiv.innerText.split('\n');
-        const regex = new RegExp(`(${grepTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-
-        const matched = plainLines
-          .filter((line) => line.toLowerCase().includes(grepTerm.toLowerCase()))
-          .map((line) =>
-            escapeHTML(line).replace(regex, '<span class="bg-termAmber/25 text-termAmber font-bold">$1</span>')
-          );
-
-        if (!matched.length) return '';
-        return `<pre class="whitespace-pre-wrap leading-relaxed text-termText">${matched.join('\n')}</pre>`;
+      // Split command string respecting quotes, ignoring pipes for stage 1
+      function tokenize(str) {
+        const matches = str.match(/(?:[^\s"]+|"[^"]*")+/g) || [];
+        return matches.map((m) => m.replace(/^"(.*)"$/, '$1'));
       }
 
-      // Execute full command string (supports `| grep <term>`)
-      function runCommand(rawInput) {
-        const trimmed = rawInput.trim();
-        const promptDisplay = formatPromptPath(currentDir);
+      // Apply optional `| grep <term>` pipe filter to rendered HTML
+      function applyPipeFilter(htmlString, pipeSegment) {
+        if (!pipeSegment || !htmlString) return htmlString;
+        const pipeParts = pipeSegment.trim().split(/\s+/);
+        if (pipeParts[0].toLowerCase() !== 'grep' || !pipeParts[1]) {
+          return htmlString;
+        }
+        const needle = pipeParts.slice(1).join(' ').toLowerCase();
+        const lines = stripHTML(htmlString)
+          .split('\n')
+          .map((l) => l.trimEnd())
+          .filter((l) => l.trim().length > 0 && l.toLowerCase().includes(needle));
 
-        // Echo submitted prompt line
-        const echoBlock = document.createElement('div');
-        echoBlock.innerHTML = `
+        if (!lines.length) {
+          return `<p class="text-term-muted">No piped matches for '${escapeHTML(pipeParts.slice(1).join(' '))}'.</p>`;
+        }
+        return `<pre class="text-xs sm:text-sm text-term-text whitespace-pre-wrap">${escapeHTML(lines.join('\n'))}</pre>`;
+      }
+
+      function executeCommandLine(rawLine) {
+        const trimmed = rawLine.trim();
+
+        // Echo input line
+        const echoEl = document.createElement('div');
+        echoEl.innerHTML = `
           <div class="flex items-center flex-wrap gap-x-2">
             <span class="select-none">
-              <span class="text-termCyan">guest</span><span class="text-termMuted">@</span><span class="text-termGreen">kbdevops.github.io</span><span class="text-termMuted">:</span><span class="text-termCyan">${escapeHTML(promptDisplay)}$</span>
+              <span class="text-term-cyan">${USER}</span><span class="text-term-muted">@</span><span class="text-term-green">${HOST}</span><span class="text-term-muted">:</span><span class="text-term-cyan">${escapeHTML(formatDisplayPath(currentDir))}</span><span class="text-term-muted">$</span>
             </span>
-            <span class="text-termText break-all">${escapeHTML(rawInput)}</span>
+            <span class="text-term-text break-all">${escapeHTML(rawLine)}</span>
           </div>
         `;
-        outputEl.appendChild(echoBlock);
+        outputEl.appendChild(echoEl);
 
         if (trimmed !== '') {
           if (commandHistory[commandHistory.length - 1] !== trimmed) {
@@ -1091,44 +1510,39 @@ TERM=xterm-256color</pre>
           }
           historyIndex = commandHistory.length;
 
-          // Split optional pipe segment (e.g., `cat experience.log | grep AWS`)
-          const pipeParts = trimmed.split('|').map((s) => s.trim());
-          const primaryCmd = pipeParts[0];
-          const pipeCmd = pipeParts[1] || null;
-
-          const tokens = primaryCmd.split(/\s+/);
-          const baseWord = tokens[0].toLowerCase();
+          const segments = trimmed.split('|');
+          const primaryPart = segments[0].trim();
+          const pipePart = segments.slice(1).join('|').trim();
+          const tokens = tokenize(primaryPart);
+          const cmdWord = (tokens[0] || '').toLowerCase();
           const args = tokens.slice(1);
 
-          if (baseWord === 'clear' || baseWord === 'cls') {
+          if (cmdWord === 'clear' || cmdWord === 'cls') {
             outputEl.innerHTML = '';
             resetInput();
             return;
           }
 
-          const resolved = resolveCommand(baseWord);
-          let resultHTML = '';
+          const resolved = resolveCommand(cmdWord);
+          const outBlock = document.createElement('div');
+          outBlock.className = 'mt-1.5 mb-3';
 
-          if (resolved) {
-            resultHTML = resolved.handler.run(args, baseWord);
+          if (!resolved) {
+            outBlock.innerHTML = `<p class="text-term-red">bash: ${escapeHTML(cmdWord)}: command not found. Type <span class="text-term-green font-semibold">'help'</span> for available commands.</p>`;
           } else {
-            resultHTML = `<span class="text-termRed">bash: ${escapeHTML(baseWord)}: command not found. Type <span class="text-termGreen font-semibold">'help'</span> for available commands.</span>`;
-          }
-
-          // Apply `| grep <term>` if provided
-          if (pipeCmd && resultHTML) {
-            const pipeTokens = pipeCmd.split(/\s+/);
-            if (pipeTokens[0].toLowerCase() === 'grep' && pipeTokens[1]) {
-              resultHTML = applyGrepPipe(resultHTML, pipeTokens[1]);
+            let rendered = resolved.cmd.execute(primaryPart, args, cmdWord) || '';
+            if (pipePart) {
+              rendered = applyPipeFilter(rendered, pipePart);
             }
+            if (!rendered) {
+              resetInput();
+              scrollToBottom();
+              return;
+            }
+            outBlock.innerHTML = rendered;
           }
 
-          if (resultHTML) {
-            const responseBlock = document.createElement('div');
-            responseBlock.className = 'mt-1.5 mb-3';
-            responseBlock.innerHTML = resultHTML;
-            outputEl.appendChild(responseBlock);
-          }
+          outputEl.appendChild(outBlock);
         }
 
         resetInput();
@@ -1141,37 +1555,27 @@ TERM=xterm-256color</pre>
       }
 
       function scrollToBottom() {
-        window.scrollTo({
-          top: document.body.scrollHeight,
-          behavior: 'smooth'
-        });
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
       }
 
-      // Sync visual mirror span with hidden input field
-      inputEl.addEventListener('input', () => {
-        mirrorEl.textContent = inputEl.value;
-      });
+      // Smart Tab autocomplete for commands and virtual filesystem paths
+      function handleAutocomplete() {
+        const val = inputEl.value;
+        if (!val) return;
 
-      // Smart Tab Autocomplete for BOTH command names and filesystem paths
-      function handleTabAutocomplete() {
-        const raw = inputEl.value;
-        const hasTrailingSpace = /\s$/.test(raw);
-        const parts = raw.trim().split(/\s+/);
-
-        // Case 1: Completing command name (first token, no trailing space)
-        if (parts.length === 1 && !hasTrailingSpace && raw.trim() !== '') {
-          const prefix = parts[0].toLowerCase();
-          const allCmds = [...new Set(
-            Object.keys(COMMANDS).concat(Object.values(COMMANDS).flatMap((c) => c.aliases || []))
-          )];
-          const matches = allCmds.filter((c) => c.startsWith(prefix));
-
+        const hasSpace = /\s/.test(val.trimStart()) && val.includes(' ');
+        if (!hasSpace) {
+          const prefix = val.trim().toLowerCase();
+          const allCmds = Object.keys(COMMANDS).concat(
+            Object.values(COMMANDS).flatMap((c) => c.aliases || [])
+          );
+          const matches = [...new Set(allCmds)].filter((c) => c.startsWith(prefix));
           if (matches.length === 1) {
-            inputEl.value = matches[0] + ' ';
+            inputEl.value = matches[0];
             mirrorEl.textContent = inputEl.value;
           } else if (matches.length > 1) {
             const hint = document.createElement('div');
-            hint.className = 'text-termMuted text-xs mt-1';
+            hint.className = 'text-term-muted text-xs mt-1';
             hint.textContent = matches.join('   ');
             outputEl.appendChild(hint);
             scrollToBottom();
@@ -1179,54 +1583,125 @@ TERM=xterm-256color</pre>
           return;
         }
 
-        // Case 2: Completing a file or directory path argument
-        const partialPath = hasTrailingSpace ? '' : parts[parts.length - 1];
-        const lastSlashIdx = partialPath.lastIndexOf('/');
-        const dirPrefix = lastSlashIdx >= 0 ? partialPath.slice(0, lastSlashIdx + 1) : '';
-        const namePrefix = lastSlashIdx >= 0 ? partialPath.slice(lastSlashIdx + 1) : partialPath;
+        const lastSpaceIdx = val.lastIndexOf(' ');
+        const cmdPrefix = val.slice(0, lastSpaceIdx + 1);
+        const partialPath = val.slice(lastSpaceIdx + 1);
 
-        const searchDir = dirPrefix ? resolvePath(dirPrefix) : currentDir;
-        const dirNode = VFS[searchDir];
-        if (!dirNode || dirNode.type !== 'dir') return;
+        let dirPart = '';
+        let namePrefix = partialPath;
+        if (partialPath.includes('/')) {
+          const slashIdx = partialPath.lastIndexOf('/');
+          dirPart = partialPath.slice(0, slashIdx + 1);
+          namePrefix = partialPath.slice(slashIdx + 1);
+        }
 
-        const candidates = dirNode.children.filter((name) => {
-          if (!namePrefix && name.startsWith('.')) return false;
-          return name.startsWith(namePrefix);
-        });
+        const resolvedDir = resolvePath(dirPart || '.');
+        const kids = getChildren(resolvedDir, namePrefix.startsWith('.'));
+        const matches = kids.filter((k) => k.name.startsWith(namePrefix));
 
-        if (candidates.length === 1) {
-          const matchName = candidates[0];
-          const fullChildPath = (searchDir === '/' ? '' : searchDir) + '/' + matchName;
-          const isDir = VFS[fullChildPath] && VFS[fullChildPath].type === 'dir';
-          const completedArg = dirPrefix + matchName + (isDir ? '/' : '');
-
-          if (hasTrailingSpace) {
-            inputEl.value = raw + completedArg;
-          } else {
-            parts[parts.length - 1] = completedArg;
-            inputEl.value = parts.join(' ');
-          }
+        if (matches.length === 1) {
+          const chosen = matches[0];
+          const suffix = chosen.node.type === 'dir' ? '/' : '';
+          inputEl.value = cmdPrefix + dirPart + chosen.name + suffix;
           mirrorEl.textContent = inputEl.value;
-        } else if (candidates.length > 1) {
+        } else if (matches.length > 1) {
           const hint = document.createElement('div');
-          hint.className = 'text-termCyan text-xs mt-1';
-          hint.textContent = candidates.join('   ');
+          hint.className = 'text-term-muted text-xs mt-1';
+          hint.textContent = matches.map((m) => m.name + (m.node.type === 'dir' ? '/' : '')).join('   ');
           outputEl.appendChild(hint);
           scrollToBottom();
         }
       }
 
-      // Keyboard navigation: Enter, Ctrl+L, ArrowUp/ArrowDown, Tab
+      // Matrix digital rain animation
+      function startMatrix() {
+        matrixOverlay.classList.add('active');
+        const ctx = matrixCanvas.getContext('2d');
+        matrixCanvas.width = window.innerWidth;
+        matrixCanvas.height = window.innerHeight;
+
+        const fontSize = 15;
+        const columns = Math.floor(matrixCanvas.width / fontSize);
+        const drops = Array.from({ length: columns }, () => Math.floor(Math.random() * -30));
+        const chars = '01アイウエオカキクケコサシスセソタチツテトEKSK8SAWSGITOPS';
+
+        function drawFrame() {
+          ctx.fillStyle = 'rgba(10, 14, 18, 0.08)';
+          ctx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+
+          ctx.fillStyle = '#00ff66';
+          ctx.font = `${fontSize}px "JetBrains Mono", monospace`;
+
+          for (let i = 0; i < drops.length; i++) {
+            const text = chars[Math.floor(Math.random() * chars.length)];
+            const x = i * fontSize;
+            const y = drops[i] * fontSize;
+            ctx.fillText(text, x, y);
+
+            if (y > matrixCanvas.height && Math.random() > 0.975) {
+              drops[i] = 0;
+            }
+            drops[i]++;
+          }
+          matrixAnimId = requestAnimationFrame(drawFrame);
+        }
+
+        if (matrixAnimId) cancelAnimationFrame(matrixAnimId);
+        drawFrame();
+      }
+
+      function stopMatrix() {
+        if (!matrixOverlay.classList.contains('active')) return;
+        matrixOverlay.classList.remove('active');
+        if (matrixAnimId) {
+          cancelAnimationFrame(matrixAnimId);
+          matrixAnimId = null;
+        }
+        inputEl.focus();
+      }
+
+      matrixOverlay.addEventListener('click', stopMatrix);
+      window.addEventListener('resize', () => {
+        if (matrixOverlay.classList.contains('active')) {
+          matrixCanvas.width = window.innerWidth;
+          matrixCanvas.height = window.innerHeight;
+        }
+      });
+
+      // Mirror input updates
+      inputEl.addEventListener('input', () => {
+        mirrorEl.textContent = inputEl.value;
+      });
+
+      // Keyboard bindings
       inputEl.addEventListener('keydown', (e) => {
+        if (matrixOverlay.classList.contains('active')) {
+          if (e.key === 'Escape' || (e.ctrlKey && e.key.toLowerCase() === 'c')) {
+            e.preventDefault();
+            stopMatrix();
+          }
+          return;
+        }
+
         if (e.key === 'Enter') {
           e.preventDefault();
-          runCommand(inputEl.value);
+          executeCommandLine(inputEl.value);
           return;
         }
 
         if (e.ctrlKey && e.key.toLowerCase() === 'l') {
           e.preventDefault();
           outputEl.innerHTML = '';
+          return;
+        }
+
+        if (e.ctrlKey && e.key.toLowerCase() === 'c') {
+          e.preventDefault();
+          const echoC = document.createElement('div');
+          echoC.className = 'text-term-muted';
+          echoC.textContent = `${USER}@${HOST}:${formatDisplayPath(currentDir)}$ ${inputEl.value}^C`;
+          outputEl.appendChild(echoC);
+          resetInput();
           return;
         }
 
@@ -1255,28 +1730,36 @@ TERM=xterm-256color</pre>
 
         if (e.key === 'Tab') {
           e.preventDefault();
-          handleTabAutocomplete();
+          handleAutocomplete();
         }
       });
 
-      // Focus terminal input on click anywhere in viewport
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && matrixOverlay.classList.contains('active')) {
+          e.preventDefault();
+          stopMatrix();
+        }
+      });
+
+      // Focus input when clicking terminal body (unless selecting text or clicking link/button)
       containerEl.addEventListener('click', (e) => {
         if (window.getSelection().toString().length > 0) return;
         if (e.target.closest('a') || e.target.closest('button')) return;
         inputEl.focus();
       });
 
-      // Quick-tap command buttons
+      // Quick-run buttons
       document.querySelectorAll('.quick-cmd').forEach((btn) => {
         btn.addEventListener('click', () => {
           const cmd = btn.getAttribute('data-cmd');
-          runCommand(cmd);
+          executeCommandLine(cmd);
           inputEl.focus();
         });
       });
 
-      // Boot shell on load
+      // Boot terminal
       window.addEventListener('load', () => {
+        updatePromptCwd();
         outputEl.innerHTML = getBannerHTML();
         inputEl.focus();
       });
