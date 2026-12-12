@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>guest@kbdevops.github.io:~$ ~</title>
+  <!-- Load JetBrains Mono for crisp developer terminal typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet" />
+  <!-- Load Tailwind CSS for layout and responsive utility classes -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+          colors: {
+            termBg: '#161b22',
+            termSurface: '#1c222b',
+            termBorder: '#2d3542',
+            termText: '#c9d1d9',
+            termMuted: '#8b949e',
+            termGreen: '#7ee787',
+            termCyan: '#79c0ff',
+            termAmber: '#e3b341',
+            termPurple: '#d2a8ff',
+            termRed: '#ff7b72',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom terminal scrollbar and cursor animations */
+    html, body {
+      background-color: #161b22;
+      color: #c9d1d9;
+      font-family: 'JetBrains Mono', monospace;
+      height: 100%;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #161b22;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2d3542;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3e4859;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .cursor-block {
+      display: inline-block;
+      width: 0.6em;
+      height: 1.2em;
+      background-color: #7ee787;
+      vertical-align: text-bottom;
+      animation: blink 1.05s infinite;
+    }
+
+    /* Keep ASCII banner crisp without wrapping */
+    .ascii-art {
+      font-variant-ligatures: none;
+      line-height: 1.15;
+      letter-spacing: 0.02em;
+    }
+  </style>
+</head>
+<body class="bg-termBg text-termText font-mono antialiased selection:bg-termCyan/20 selection:text-termCyan flex flex-col min-h-screen">
+
+  <!-- Top Utility Header (subtle GitHub Pages deploy & copy feedback controls) -->
+  <header class="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-2.5 bg-termBg/90 backdrop-blur border-b border-termBorder/60 text-xs">
+    <div class="flex items-center gap-2 text-termMuted">
+      <span class="inline-block w-2.5 h-2.5 rounded-full bg-termGreen/80"></span>
+      <span class="font-medium text-termText">kbdevops.github.io</span>
+      <span class="hidden sm:inline text-termMuted">— interactive shell (bash)</span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <!-- Toast notification badge for copy or download events -->
+      <span id="status-toast" class="hidden px-2.5 py-1 rounded-md bg-termGreen/15 text-termGreen border border-termGreen/30 text-xs transition-opacity">
+        Copied to clipboard!
+      </span>
+
+      <button
+        id="download-btn"
+        type="button"
+        title="Download single-file index.html for GitHub Pages"
+        class="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-termSurface hover:bg-termBorder/70 text-termCyan border border-termBorder transition-colors cursor-pointer"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+        </svg>
+        <span>Download index.html</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Interactive Terminal Viewport -->
+  <main id="terminal-container" class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-8 pt-6 pb-20 cursor-text">
+    <!-- Dynamic Command Output History -->
+    <div id="terminal-output" class="space-y-4 text-xs sm:text-sm md:text-[15px] leading-relaxed"></div>
+
+    <!-- Active Prompt Input Line -->
+    <div id="prompt-line" class="mt-4 flex items-center flex-wrap sm:flex-nowrap text-xs sm:text-sm md:text-[15px] leading-relaxed">
+      <div class="shrink-0 mr-2 select-none">
+        <span class="text-termCyan">guest</span><span class="text-termMuted">@</span><span class="text-termGreen">kbdevops.github.io</span><span class="text-termMuted">:</span><span class="text-termCyan">~$</span>
+      </div>
+
+      <!-- Visual mirror of input + blinking block cursor -->
+      <div class="relative flex-1 flex items-center min-w-[140px]">
+        <span id="input-mirror" class="whitespace-pre-wrap break-all text-termText"></span><span class="cursor-block" aria-hidden="true"></span>
+        <!-- Hidden actual input field capturing keyboard events seamlessly -->
+        <input
+          id="terminal-input"
+          type="text"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          aria-label="Terminal command input"
+          class="absolute inset-0 w-full h-full opacity-0 cursor-text"
+        />
+      </div>
+    </div>
+
+    <!-- Quick-tap command bar for mobile / touch convenience -->
+    <div class="mt-8 pt-4 border-t border-termBorder/40 flex flex-wrap items-center gap-2 text-xs">
+      <span class="text-termMuted mr-1">Quick run:</span>
+      <button type="button" data-cmd="help" class="quick-cmd px-2.5 py-1.5 rounded-md bg-termSurface hover:bg-termBorder text-termCyan border border-termBorder/80 transition-colors">help</button>
+      <button type="button" data-cmd="summary" class="quick-cmd px-2.5 py-1.5 rounded-md bg-termSurface hover:bg-termBorder text-termGreen border border-termBorder/80 transition-colors">summary</button>
+      <button type="button" data-cmd="experience" class="quick-cmd px-2.5 py-1.5 rounded-md bg-termSurface hover:bg-termBorder text-termText border border-termBorder/80 transition-colors">experience</button>
+      <button type="button" data-cmd="stack" class="quick-cmd px-2.5 py-1.5 rounded-md bg-termSurface hover:bg-termBorder text-termText border border-termBorder/80 transition-colors">stack</button>
+      <button type="button" data-cmd="projects" class="quick-cmd px-2.5 py-1.5 rounded-md bg-termSurface hover:bg-termBorder text-termAmber border border-termBorder/80 transition-colors">projects</button>
+      <button type="button" data-cmd="links" class="quick-cmd px-2.5 py-1.5 rounded-md bg-termSurface hover:bg-termBorder text-termPurple border border-termBorder/80 transition-colors">links</button>
+      <button type="button" data-cmd="clear" class="quick-cmd px-2.5 py-1.5 rounded-md bg-termSurface hover:bg-termBorder text-termMuted border border-termBorder/80 transition-colors">clear</button>
+    </div>
+  </main>
+
+  <script>
+    /**
+     * Interactive CLI Portfolio Engine
+     * Handles ASCII banner rendering, command execution, history navigation,
+     * tab autocomplete, clipboard copy, and single-file HTML export.
+     */
+    (function () {
+      const outputEl = document.getElementById('terminal-output');
+      const inputEl = document.getElementById('terminal-input');
+      const mirrorEl = document.getElementById('input-mirror');
+      const containerEl = document.getElementById('terminal-container');
+      const downloadBtn = document.getElementById('download-btn');
+      const toastEl = document.getElementById('status-toast');
+
+      // Command history state
+      const commandHistory = [];
+      let historyIndex = -1;
+
+      // ASCII Art Banner matching the crisp 888 / d8P block typography
+      const ASCII_BANNER = `
+  888    d8P                            888
+  888   d8P                             888
+  888  d8P                              888
+  888d88K     888  888 88888b.   8888b. 888
+  8888888b    888  888 888 "88b     "88b888
+  888  Y88b   888  888 888  888 .d888888888
+  888   Y88b  Y88b 888 888  888 888  888888
+  888    Y88b  "Y88888 888  888 "Y888888888
+`.replace(/^\n/, '');
+
+      // Utility to show non-blocking toast notifications
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.remove('hidden');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          toastEl.classList.add('hidden');
+        }, 2400);
+      }
+
+      // Utility to safely escape HTML when echoing user input
+      function escapeHTML(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      // Copy text helper using execCommand fallback for broad compatibility
+      window.copyToClipboard = function (text, label) {
+        try {
+          const tempInput = document.createElement('textarea');
+          tempInput.value = text;
+          tempInput.style.position = 'fixed';
+          tempInput.style.opacity = '0';
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          document.execCommand('copy');
+          document.body.removeChild(tempInput);
+          showToast(`Copied ${label || text}`);
+        } catch (err) {
+          showToast('Unable to copy automatically');
+        }
+      };
+
+      // Generate the initial banner + welcome block HTML
+      function getBannerHTML() {
+        return `
+          <div class="space-y-4">
+            <div class="select-none">
+              <span class="text-termCyan">guest</span><span class="text-termMuted">@</span><span class="text-termGreen">kbdevops.github.io</span><span class="text-termMuted">:</span><span class="text-termCyan">~$</span>
+            </div>
+            <pre class="ascii-art text-termText font-bold overflow-x-auto py-1 text-[10px] sm:text-xs md:text-sm">${ASCII_BANNER}</pre>
+            <div class="space-y-1 text-termText">
+              <p>Type <span class="text-termGreen font-semibold">'help'</span> to see the list of available commands.</p>
+              <p>Type <span class="text-termCyan font-semibold">'summary'</span> to display my summary.</p>
+            </div>
+          </div>
+        `;
+      }
+
+      // Registry of all interactive shell commands
+      const COMMANDS = {
+        help: {
+          description: 'List all available commands and descriptions',
+          aliases: ['?'],
+          execute: () => `
+            <div class="space-y-2">
+              <p class="text-termAmber font-semibold">Available Commands:</p>
+              <div class="grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-y-1.5 gap-x-4 pl-2 border-l-2 border-termBorder">
+                <span class="text-termGreen font-semibold">help</span>
+                <span class="text-termText">Displays this list of available commands</span>
+
+                <span class="text-termGreen font-semibold">summary</span>
+                <span class="text-termText">Displays a quick bio and engineering focus <span class="text-termMuted">(alias: about)</span></span>
+
+                <span class="text-termGreen font-semibold">experience</span>
+                <span class="text-termText">Lists career history and platform engineering roles <span class="text-termMuted">(alias: work)</span></span>
+
+                <span class="text-termGreen font-semibold">stack</span>
+                <span class="text-termText">Shows cloud, infra, languages, and observability tools <span class="text-termMuted">(alias: skills)</span></span>
+
+                <span class="text-termGreen font-semibold">projects</span>
+                <span class="text-termText">Highlights key infrastructure & self-hosted builds</span>
+
+                <span class="text-termGreen font-semibold">links</span>
+                <span class="text-termText">Displays GitHub, LinkedIn, and contact info <span class="text-termMuted">(alias: contact)</span></span>
+
+                <span class="text-termGreen font-semibold">banner</span>
+                <span class="text-termText">Reprints the ASCII art welcome banner</span>
+
+                <span class="text-termGreen font-semibold">whoami</span>
+                <span class="text-termText">Prints current effective user session</span>
+
+                <span class="text-termGreen font-semibold">clear</span>
+                <span class="text-termText">Clears the terminal screen <span class="text-termMuted">(shortcut: Ctrl+L)</span></span>
+              </div>
+              <p class="text-xs text-termMuted pt-1">Tip: Use <span class="text-termCyan">Up/Down</span> arrows for command history and <span class="text-termCyan">Tab</span> for autocomplete.</p>
+            </div>
+          `
+        },
+
+        summary: {
+          description: 'Concise bio & engineering summary',
+          aliases: ['about'],
+          execute: () => `
+            <div class="space-y-2.5 max-w-3xl pl-2 border-l-2 border-termGreen/60">
+              <p class="text-termGreen font-bold text-base">Kunal Bangia — Staff Systems & Platform Engineer</p>
+              <p class="text-termMuted text-xs">📍 Melbourne, Victoria, Australia</p>
+              <p class="text-termText">
+                Platform and cloud infrastructure engineer focused on designing resilient, self-service developer platforms, automated AWS landing zones, and Kubernetes orchestration at enterprise scale.
+              </p>
+              <p class="text-termText">
+                Core stack revolves around <span class="text-termCyan">AWS</span>, <span class="text-termCyan">Kubernetes</span>, <span class="text-termCyan">Terraform Enterprise</span>, <span class="text-termCyan">Temporal Cloud</span>, <span class="text-termAmber">Go</span>, and <span class="text-termAmber">Python</span>. Outside of work, I enjoy tinkering with self-hosted homelab clusters, GitOps workflows, and local AI infrastructure.
+              </p>
+            </div>
+          `
+        },
+
+        experience: {
+          description: 'Career highlights & roles',
+          aliases: ['work', 'career'],
+          execute: () => `
+            <div class="space-y-4 max-w-3xl">
+              <p class="text-termAmber font-semibold">Career Highlights:</p>
+
+              <div class="pl-3 border-l-2 border-termCyan/70 space-y-1">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <span class="text-termGreen font-bold">Staff Systems & Platform Engineer</span>
+                  <span class="text-xs text-termMuted">Commonwealth Bank of Australia</span>
+                </div>
+                <p class="text-termText text-xs sm:text-sm">
+                  Architecting enterprise AWS account provisioning workflows, Terraform Enterprise modules, and durable orchestration pipelines using Temporal Cloud and Go.
+                </p>
+              </div>
+
+              <div class="pl-3 border-l-2 border-termBorder space-y-1">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <span class="text-termCyan font-semibold">Senior Cloud Engineer</span>
+                  <span class="text-xs text-termMuted">Rackspace Technology</span>
+                </div>
+                <p class="text-termText text-xs sm:text-sm">
+                  Delivered multi-account AWS cloud architecture, automated CI/CD pipelines, and production reliability engineering for enterprise workloads.
+                </p>
+              </div>
+
+              <div class="pl-3 border-l-2 border-termBorder space-y-1">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <span class="text-termCyan font-semibold">Senior CloudOps Engineer</span>
+                  <span class="text-xs text-termMuted">AC3</span>
+                </div>
+                <p class="text-termText text-xs sm:text-sm">
+                  Managed high-availability cloud operations, infrastructure-as-code migrations, security compliance, and incident automation across government and commercial clients.
+                </p>
+              </div>
+
+              <div class="pl-3 border-l-2 border-termBorder space-y-1">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <span class="text-termCyan font-semibold">Cloud Engineer</span>
+                  <span class="text-xs text-termMuted">Cloudten Industries</span>
+                </div>
+                <p class="text-termText text-xs sm:text-sm">
+                  Built cloud-native deployments, automated environment provisioning, and observability stacks on AWS.
+                </p>
+              </div>
+            </div>
+          `
+        },
+
+        stack: {
+          description: 'Technical stack & tooling',
+          aliases: ['skills', 'tech'],
+          execute: () => `
+            <div class="space-y-3 max-w-3xl">
+              <p class="text-termAmber font-semibold">Technical Stack:</p>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="p-3 rounded-lg bg-termSurface/80 border border-termBorder">
+                  <p class="text-termCyan font-semibold mb-1.5">Cloud & Infra</p>
+                  <ul class="space-y-1 text-xs sm:text-sm text-termText">
+                    <li>• AWS (Landing Zones, IAM, EKS)</li>
+                    <li>• Kubernetes & k3s</li>
+                    <li>• Terraform Enterprise</li>
+                    <li>• ECS Fargate & Docker</li>
+                    <li>• ArgoCD & Kargo GitOps</li>
+                  </ul>
+                </div>
+
+                <div class="p-3 rounded-lg bg-termSurface/80 border border-termBorder">
+                  <p class="text-termGreen font-semibold mb-1.5">Languages & Automation</p>
+                  <ul class="space-y-1 text-xs sm:text-sm text-termText">
+                    <li>• Go (Golang)</li>
+                    <li>• Python & Flask</li>
+                    <li>• Bash / Shell Scripting</li>
+                    <li>• Temporal Cloud</li>
+                    <li>• GitHub Actions</li>
+                  </ul>
+                </div>
+
+                <div class="p-3 rounded-lg bg-termSurface/80 border border-termBorder">
+                  <p class="text-termPurple font-semibold mb-1.5">Security & Observability</p>
+                  <ul class="space-y-1 text-xs sm:text-sm text-termText">
+                    <li>• Wiz Cloud Security</li>
+                    <li>• SonarQube</li>
+                    <li>• Prometheus</li>
+                    <li>• Grafana</li>
+                    <li>• Grafana Loki</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          `
+        },
+
+        projects: {
+          description: 'Featured builds & homelab projects',
+          aliases: ['builds'],
+          execute: () => `
+            <div class="space-y-3.5 max-w-3xl">
+              <p class="text-termAmber font-semibold">Selected Projects & Architecture:</p>
+
+              <div class="p-3 rounded-lg bg-termSurface/70 border border-termBorder space-y-1">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-termGreen font-bold">01. Worthly — Multi-Currency Portfolio & CGT Tracker</span>
+                  <span class="text-xs px-2 py-0.5 rounded bg-termGreen/15 text-termGreen">Python · Flask · SQLite · React · k3s</span>
+                </div>
+                <p class="text-termText text-xs sm:text-sm">
+                  Self-hosted personal wealth, multi-currency holdings, and Australian Capital Gains Tax (CGT) lot-matching tracker running on a local k3s cluster.
+                </p>
+              </div>
+
+              <div class="p-3 rounded-lg bg-termSurface/70 border border-termBorder space-y-1">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-termCyan font-bold">02. Enterprise AWS Landing Zone Provisioning</span>
+                  <span class="text-xs px-2 py-0.5 rounded bg-termCyan/15 text-termCyan">Temporal Cloud · TFE · Go · AWS</span>
+                </div>
+                <p class="text-termText text-xs sm:text-sm">
+                  Fault-tolerant, durable workflow orchestration automating end-to-end AWS account vending, baseline guardrails, networking, and Terraform Enterprise workspace lifecycles.
+                </p>
+              </div>
+
+              <div class="p-3 rounded-lg bg-termSurface/70 border border-termBorder space-y-1">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-termPurple font-bold">03. Homelab GitOps Cluster</span>
+                  <span class="text-xs px-2 py-0.5 rounded bg-termPurple/15 text-termPurple">Alpine Linux · k3s · ArgoCD · Kargo</span>
+                </div>
+                <p class="text-termText text-xs sm:text-sm">
+                  Lightweight Alpine Linux Kubernetes nodes managed declaratively via ArgoCD and Kargo promotion pipelines, hosting Home Assistant, observability stacks, and internal tools.
+                </p>
+              </div>
+            </div>
+          `
+        },
+
+        links: {
+          description: 'Social profiles & contact handles',
+          aliases: ['contact', 'socials'],
+          execute: () => `
+            <div class="space-y-2 max-w-xl pl-2 border-l-2 border-termPurple/70">
+              <p class="text-termAmber font-semibold">Connect & Links:</p>
+              <div class="space-y-1.5 text-xs sm:text-sm">
+                <div class="flex items-center gap-3">
+                  <span class="w-20 text-termMuted">GitHub:</span>
+                  <a href="https://github.com/kbdevops" target="_blank" rel="noopener noreferrer" class="text-termCyan hover:underline">
+                    https://github.com/kbdevops ↗
+                  </a>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="w-20 text-termMuted">LinkedIn:</span>
+                  <a href="https://www.linkedin.com/in/kunalbangia" target="_blank" rel="noopener noreferrer" class="text-termCyan hover:underline">
+                    https://linkedin.com/in/kunalbangia ↗
+                  </a>
+                </div>
+                <div class="flex items-center gap-3 flex-wrap">
+                  <span class="w-20 text-termMuted">Email:</span>
+                  <a href="mailto:hello@kbdevops.github.io" class="text-termGreen hover:underline">
+                    hello@kbdevops.github.io
+                  </a>
+                  <button
+                    type="button"
+                    onclick="copyToClipboard('hello@kbdevops.github.io', 'email address')"
+                    class="px-2 py-0.5 text-xs rounded bg-termSurface hover:bg-termBorder text-termMuted hover:text-termText border border-termBorder transition-colors cursor-pointer"
+                  >
+                    copy
+                  </button>
+                </div>
+              </div>
+            </div>
+          `
+        },
+
+        whoami: {
+          description: 'Display current user info',
+          aliases: [],
+          execute: () => `
+            <div class="text-termText">
+              <span class="text-termGreen font-semibold">guest</span> — visiting <span class="text-termCyan">kbdevops.github.io</span> (read-only shell session; root privileges locked in homelab).
+            </div>
+          `
+        },
+
+        sudo: {
+          description: 'Execute a command as superuser',
+          aliases: [],
+          execute: () => `
+            <div class="text-termRed">
+              guest is not in the sudoers file. This incident will be reported.
+            </div>
+          `
+        },
+
+        banner: {
+          description: 'Reprint welcome ASCII banner',
+          aliases: [],
+          execute: () => `
+            <div class="space-y-3">
+              <pre class="ascii-art text-termText font-bold overflow-x-auto py-1 text-[10px] sm:text-xs md:text-sm">${ASCII_BANNER}</pre>
+              <div class="space-y-1 text-termText">
+                <p>Type <span class="text-termGreen font-semibold">'help'</span> to see the list of available commands.</p>
+                <p>Type <span class="text-termCyan font-semibold">'summary'</span> to display my summary.</p>
+              </div>
+            </div>
+          `
+        },
+
+        clear: {
+          description: 'Clear terminal screen',
+          aliases: ['cls'],
+          execute: () => null
+        }
+      };
+
+      // Resolve command name or alias
+      function resolveCommand(rawCmd) {
+        const clean = rawCmd.trim().toLowerCase();
+        if (COMMANDS[clean]) return { key: clean, handler: COMMANDS[clean] };
+        for (const [key, obj] of Object.entries(COMMANDS)) {
+          if (obj.aliases && obj.aliases.includes(clean)) {
+            return { key, handler: obj };
+          }
+        }
+        return null;
+      }
+
+      // Append an executed command + response block to the terminal
+      function runCommand(rawInput) {
+        const trimmed = rawInput.trim();
+
+        // Echo the prompt line that was just submitted
+        const echoBlock = document.createElement('div');
+        echoBlock.innerHTML = `
+          <div class="flex items-center flex-wrap gap-x-2">
+            <span class="select-none">
+              <span class="text-termCyan">guest</span><span class="text-termMuted">@</span><span class="text-termGreen">kbdevops.github.io</span><span class="text-termMuted">:</span><span class="text-termCyan">~$</span>
+            </span>
+            <span class="text-termText break-all">${escapeHTML(rawInput)}</span>
+          </div>
+        `;
+        outputEl.appendChild(echoBlock);
+
+        if (trimmed !== '') {
+          // Record in command history (avoid consecutive duplicates)
+          if (commandHistory[commandHistory.length - 1] !== trimmed) {
+            commandHistory.push(trimmed);
+          }
+          historyIndex = commandHistory.length;
+
+          const baseWord = trimmed.split(/\s+/)[0].toLowerCase();
+
+          if (baseWord === 'clear' || baseWord === 'cls') {
+            outputEl.innerHTML = '';
+            resetInput();
+            return;
+          }
+
+          const resolved = resolveCommand(baseWord);
+          const responseBlock = document.createElement('div');
+          responseBlock.className = 'mt-1.5 mb-3';
+
+          if (resolved) {
+            responseBlock.innerHTML = resolved.handler.execute(trimmed);
+          } else {
+            responseBlock.innerHTML = `
+              <p class="text-termRed">
+                bash: ${escapeHTML(baseWord)}: command not found. Type <span class="text-termGreen font-semibold">'help'</span> for available commands.
+              </p>
+            `;
+          }
+
+          outputEl.appendChild(responseBlock);
+        }
+
+        resetInput();
+        scrollToBottom();
+      }
+
+      function resetInput() {
+        inputEl.value = '';
+        mirrorEl.textContent = '';
+      }
+
+      function scrollToBottom() {
+        window.scrollTo({
+          top: document.body.scrollHeight,
+          behavior: 'smooth'
+        });
+      }
+
+      // Sync visual mirror span with hidden input field
+      inputEl.addEventListener('input', () => {
+        mirrorEl.textContent = inputEl.value;
+      });
+
+      // Handle Enter, Up/Down history, Tab autocomplete, and Ctrl+L
+      inputEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          runCommand(inputEl.value);
+          return;
+        }
+
+        // Ctrl+L clears terminal screen just like standard bash
+        if (e.ctrlKey && e.key.toLowerCase() === 'l') {
+          e.preventDefault();
+          outputEl.innerHTML = '';
+          return;
+        }
+
+        // Command history navigation (Up Arrow)
+        if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (commandHistory.length > 0 && historyIndex > 0) {
+            historyIndex--;
+            inputEl.value = commandHistory[historyIndex];
+            mirrorEl.textContent = inputEl.value;
+          }
+          return;
+        }
+
+        // Command history navigation (Down Arrow)
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (historyIndex < commandHistory.length - 1) {
+            historyIndex++;
+            inputEl.value = commandHistory[historyIndex];
+            mirrorEl.textContent = inputEl.value;
+          } else {
+            historyIndex = commandHistory.length;
+            resetInput();
+          }
+          return;
+        }
+
+        // Tab autocomplete for available commands & aliases
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          const current = inputEl.value.trim().toLowerCase();
+          if (!current) return;
+
+          const allNames = Object.keys(COMMANDS).concat(
+            Object.values(COMMANDS).flatMap((c) => c.aliases || [])
+          );
+          const matches = [...new Set(allNames)].filter((cmd) => cmd.startsWith(current));
+
+          if (matches.length === 1) {
+            inputEl.value = matches[0];
+            mirrorEl.textContent = inputEl.value;
+          } else if (matches.length > 1) {
+            // Show matching candidates inline
+            const hint = document.createElement('div');
+            hint.className = 'text-termMuted text-xs mt-1';
+            hint.textContent = matches.join('   ');
+            outputEl.appendChild(hint);
+            scrollToBottom();
+          }
+        }
+      });
+
+      // Keep terminal input focused when clicking anywhere in the main terminal area
+      containerEl.addEventListener('click', (e) => {
+        // Do not steal focus if the user is selecting text or clicking a link/button
+        if (window.getSelection().toString().length > 0) return;
+        if (e.target.closest('a') || e.target.closest('button')) return;
+        inputEl.focus();
+      });
+
+      // Quick-tap command buttons for mobile and touch devices
+      document.querySelectorAll('.quick-cmd').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cmd = btn.getAttribute('data-cmd');
+          runCommand(cmd);
+          inputEl.focus();
+        });
+      });
+
+      // Download clean single-file index.html ready for GitHub Pages
+      downloadBtn.addEventListener('click', () => {
+        try {
+          // Clone current document to reset dynamic runtime state before saving
+          const clone = document.documentElement.cloneNode(true);
+          const cloneOutput = clone.querySelector('#terminal-output');
+          const cloneMirror = clone.querySelector('#input-mirror');
+          const cloneInput = clone.querySelector('#terminal-input');
+          const cloneToast = clone.querySelector('#status-toast');
+
+          if (cloneOutput) cloneOutput.innerHTML = '';
+          if (cloneMirror) cloneMirror.textContent = '';
+          if (cloneInput) cloneInput.setAttribute('value', '');
+          if (cloneToast) cloneToast.classList.add('hidden');
+
+          const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
+          const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'index.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+
+          showToast('Downloaded index.html!');
+        } catch (err) {
+          showToast('Download failed — try saving page source.');
+        }
+      });
+
+      // Initialize terminal on page load
+      window.addEventListener('load', () => {
+        outputEl.innerHTML = getBannerHTML();
+        inputEl.focus();
+      });
+    })();
+  </script>
+</body>
+</html>
